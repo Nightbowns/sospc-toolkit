@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" fill="none">
+  <defs>
+    <linearGradient id="sospcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="rgba(16,185,129,0.14)" stroke="url(#sospcGrad)" stroke-width="1.8"/>
+  <path d="M20 11L30 15.5V23.2C30 28.6 25.8 32.8 20 34.5C14.2 32.8 10 28.6 10 23.2V15.5L20 11Z" fill="url(#sospcGrad)" fill-opacity="0.18" stroke="url(#sospcGrad)" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M16 22.5L18.8 25.3L24.5 19.2" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="23" font-family="'Segoe UI', 'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="800" letter-spacing="0.8" fill="#F8FAFC">
+    SOSPC<tspan fill="#10B981">.cl</tspan>
+  </text>
+  <text x="49" y="36" font-family="'Consolas', 'JetBrains Mono', monospace" font-size="9" font-weight="600" letter-spacing="2.2" fill="#00E5FF">
+    TOOLKIT PORTABLE
+  </text>
+</svg>

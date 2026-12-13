@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>SOSPC Pro HUD</title>
+  <style>
+    :root {
+      --a1: #10B981;
+      --a2: #00E5FF;
+      --a-glow: rgba(16, 185, 129, 0.32);
+      --amber: #F59E0B;
+      --danger: #FF2E4D;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --bg-alpha: 0.88;
+    }
+
+    /* 5 Neon Themes */
+    body.theme-emerald { --a1: #10B981; --a2: #00E5FF; --a-glow: rgba(16, 185, 129, 0.32); }
+    body.theme-rog     { --a1: #FF2E4D; --a2: #FF7A00; --a-glow: rgba(255, 46, 77, 0.36); }
+    body.theme-cyan    { --a1: #00E5FF; --a2: #3B82F6; --a-glow: rgba(0, 229, 255, 0.34); }
+    body.theme-violet  { --a1: #A855F7; --a2: #EC4899; --a-glow: rgba(168, 85, 247, 0.36); }
+    body.theme-gold    { --a1: #F59E0B; --a2: #FDE047; --a-glow: rgba(245, 158, 11, 0.34); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .hud {
+      width: 100%;
+      height: 100%;
+      background: rgba(6, 10, 18, var(--bg-alpha));
+      border: 1px solid color-mix(in srgb, var(--a1) 48%, transparent);
+      border-radius: 15px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 18px var(--a-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      -webkit-app-region: drag;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    /* Top Neon Accent Line */
+    .hud::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, var(--a1), var(--a2), transparent);
+      opacity: 0.9;
+    }
+
+    .hud.alert-warn {
+      border-color: rgba(245, 158, 11, 0.9);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.38);
+    }
+    .hud.alert-crit {
+      border-color: rgba(255, 46, 77, 0.95);
+      box-shadow: 0 0 26px rgba(255, 46, 77, 0.52);
+    }
+
+    /* Header */
+    .h-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .h-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .h-brand b { color: var(--a1); }
+    .h-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--a1);
+      box-shadow: 0 0 8px var(--a1);
+    }
+
+    .h-alert {
+      display: none;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(255, 46, 77, 0.24);
+      color: #FCA5A5;
+      border: 1px solid rgba(255, 46, 77, 0.6);
+    }
+    .h-alert.show { display: inline-block; }
+    .h-alert.warn { background: rgba(245, 158, 11, 0.22); color: #FDE68A; border-color: rgba(245, 158, 11, 0.55); }
+
+    .h-game-badge {
+      display: none;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 9px;
+      color: var(--a2);
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    body.game-mode .h-game-badge { display: inline-block; }
+    body.game-mode .h-actions { opacity: 0.22; }
+
+    .h-actions {
+      display: flex;
+      gap: 3px;
+      -webkit-app-region: no-drag;
+      transition: opacity 0.2s;
+    }
+    .h-btn {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .h-btn:hover { background: color-mix(in srgb, var(--a1) 24%, transparent); color: var(--text); }
+    .h-btn.active { color: var(--a2); border-color: var(--a2); background: color-mix(in srgb, var(--a2) 16%, transparent); }
+    .h-btn.close:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* ===== LAYOUT 1: ARCS PRO (Default) ===== */
+    .view-arcs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+    }
+    .gauges {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+    .g-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .ring-wrap { position: relative; width: 68px; height: 68px; display: grid; place-items: center; }
+    .ring-svg { width: 68px; height: 68px; transform: rotate(135deg); }
+    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 6; stroke-dasharray: 132 180; stroke-linecap: round; }
+    .ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 132 180; stroke-dashoffset: 132; transition: stroke-dashoffset 0.4s ease, stroke 0.3s ease; }
+    .ring-val { position: absolute; font-family: 'Cascadia Code', Consolas, monospace; font-size: 13px; font-weight: 800; color: var(--text); }
+    .g-lbl { font-family: 'Cascadia Code', Consolas, monospace; font-size: 9.5px; color: var(--muted); letter-spacing: 0.6px; }
+
+    .mini-spark {
+      width: 100%;
+      height: 26px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .h-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 10px;
+      color: var(--muted);
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .h-foot strong { color: var(--text); }
+
+    /* ===== LAYOUT 2: GAMING STRIP (Ultra-thin top bar for LoL) ===== */
+    .view-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 11.5px;
+      padding-top: 2px;
+    }
+    .s-chip { display: inline-flex; align-items: baseline; gap: 4px; }
+    .s-chip span { font-size: 9.5px; color: var(--muted); }
+    .s-chip strong { color: var(--text); font-weight: 800; }
+
+    /* ===== LAYOUT 3: VERTICAL RIVA/ASUS SIDEBAR ===== */
+    .view-vertical {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+      font-family: 'Cascadia Code', Consolas, monospace;
+    }
+    .v-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 2.5px solid var(--a1);
+    }
+    .v-top { display: flex; justify-content: space-between; font-size: 11px; }
+    .v-top span { color: var(--muted); font-size: 10px; }
+    .v-top strong { color: var(--text); }
+    .v-bar { height: 4px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; }
+    .v-fill { height: 100%; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: width 0.35s ease; }
+
+    /* ===== LAYOUT 4: MINIMAL PILL ===== */
+    .view-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-around;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Layout visibility switching */
+    body.layout-strip .view-arcs, body.layout-strip .h-foot { display: none; }
+    body.layout-strip .view-strip { display: flex; }
+    body.layout-strip .hud { padding: 6px 11px; border-radius: 11px; }
+
+    body.layout-vertical .view-arcs, body.layout-vertical .h-foot { display: none; }
+    body.layout-vertical .view-vertical { display: flex; }
+
+    body.layout-pill .view-arcs, body.layout-pill .h-foot { display: none; }
+    body.layout-pill .view-pill { display: flex; }
+    body.layout-pill .hud { padding: 6px 10px; border-radius: 99px; }
+
+    /* ===== CUSTOMIZATION DRAWER ===== */
+    .settings-drawer {
+      display: none;
+      position: absolute;
+      inset: 34px 8px 8px 8px;
+      background: rgba(7, 11, 20, 0.97);
+      border: 1px solid color-mix(in srgb, var(--a1) 45%, transparent);
+      border-radius: 11px;
+      padding: 10px;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+      -webkit-app-region: no-drag;
+      overflow-y: auto;
+    }
+    .settings-drawer.open { display: flex; }
+
+    .st-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .st-swatches { display: flex; gap: 6px; }
+    .st-sw {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer;
+    }
+    .st-sw.active { border-color: #fff; transform: scale(1.15); }
+    .st-layouts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .st-lbtn {
+      padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: var(--muted); font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .st-lbtn.active { background: color-mix(in srgb, var(--a1) 24%, transparent); color: #fff; border-color: var(--a1); }
+    .st-hint { font-family: 'Cascadia Code', Consolas, monospace; font-size: 9.5px; color: var(--a2); text-align: center; }
+  </style>
+</head>
+<body class="theme-emerald layout-arcs">
+  <div class="hud" id="hudRoot">
+    <div class="h-head">
+      <div class="h-brand">
+        <span class="h-dot"></span>
+        SOSPC<b>.cl</b>
+        <span class="h-game-badge">🎮 Ctrl+Shift+H</span>
+        <span class="h-alert" id="hAlert"></span>
+      </div>
+      <div class="h-actions">
+        <button class="h-btn" id="btnGameMode" title="Modo Juego Click-Through (Ctrl+Shift+H)">🎮</button>
+        <button class="h-btn" id="btnSettings" title="Personalizar HUD (Temas, Diseño, Opacidad)">⚙</button>
+        <button class="h-btn" id="btnMain" title="Abrir SOSPC Toolkit">↗</button>
+        <button class="h-btn close" id="btnClose" title="Cerrar HUD">×</button>
+      </div>
+    </div>
+
+    <!-- LAYOUT 1: ARCS PRO -->
+    <div class="view-arcs">
+      <div class="gauges">
+        <div class="g-item">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 64 64">
+              <circle class="ring-bg" cx="32" cy="32" r="28"/>
+              <circle class="ring-fg" id="ringCpu" cx="32" cy="32" r="28" stroke="#00E5FF"/>
+            </svg>
+            <span class="ring-val" id="valCpu">0%</span>
+          </div>
+          <span class="g-lbl">CPU</span>
+        </div>
+
+        <div class="g-item">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 64 64">
+              <circle class="ring-bg" cx="32" cy="32" r="28"/>
+              <circle class="ring-fg" id="ringRam" cx="32" cy="32" r="28" stroke="#10B981"/>
+            </svg>
+            <span class="ring-val" id="valRam">0%</span>
+          </div>
+          <span class="g-lbl">RAM</span>
+        </div>
+
+        <div class="g-item">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 64 64">
+              <circle class="ring-bg" cx="32" cy="32" r="28"/>
+              <circle class="ring-fg" id="ringGpu" cx="32" cy="32" r="28" stroke="#10B981"/>
+            </svg>
+            <span class="ring-val" id="valGpu">—</span>
+          </div>
+          <span class="g-lbl">GPU °C</span>
+        </div>
+      </div>
+      <canvas id="hudSpark" class="mini-spark" width="290" height="26"></canvas>
+    </div>
+
+    <!-- LAYOUT 2: GAMING STRIP -->
+    <div class="view-strip">
+      <div class="s-chip"><span>CPU</span><strong id="sCpu">0%</strong></div>
+      <div class="s-chip"><span>RAM</span><strong id="sRam">0%</strong></div>
+      <div class="s-chip"><span>GPU</span><strong id="sGpu">—</strong></div>
+      <div class="s-chip"><span>VRAM</span><strong id="sVram">—</strong></div>
+      <div class="s-chip"><span>FAN</span><strong id="sFan">—</strong></div>
+    </div>
+
+    <!-- LAYOUT 3: VERTICAL RIVA -->
+    <div class="view-vertical">
+      <div class="v-row">
+        <div class="v-top"><span>CPU LOAD</span><strong id="vCpu">0%</strong></div>
+        <div class="v-bar"><div class="v-fill" id="vfCpu" style="width:0%"></div></div>
+      </div>
+      <div class="v-row">
+        <div class="v-top"><span>RAM USAGE</span><strong id="vRam">0%</strong></div>
+        <div class="v-bar"><div class="v-fill" id="vfRam" style="width:0%"></div></div>
+      </div>
+      <div class="v-row">
+        <div class="v-top"><span>GPU TEMP</span><strong id="vGpu">—</strong></div>
+        <div class="v-bar"><div class="v-fill" id="vfGpu" style="width:0%"></div></div>
+      </div>
+      <div class="v-row">
+        <div class="v-top"><span>VRAM / FAN</span><strong id="vExtra">—</strong></div>
+      </div>
+    </div>
+
+    <!-- LAYOUT 4: MINIMAL PILL -->
+    <div class="view-pill">
+      <span id="pCpu" style="color:var(--a2)">CPU 0%</span>
+      <span style="opacity:0.3">•</span>
+      <span id="pRam" style="color:var(--a1)">RAM 0%</span>
+      <span style="opacity:0.3">•</span>
+      <span id="pGpu">GPU —</span>
+    </div>
+
+    <div class="h-foot">
+      <span id="footRam">RAM —</span>
+      <span id="footGpu">GPU —</span>
+    </div>
+
+    <!-- CUSTOMIZATION DRAWER -->
+    <div class="settings-drawer" id="settingsDrawer">
+      <div class="st-row">
+        <span>Tema Neón</span>
+        <div class="st-swatches" id="themeSwatches">
+          <button class="st-sw active" data-theme="emerald" style="background:#10B981" title="SOSPC Emerald"></button>
+          <button class="st-sw" data-theme="rog" style="background:#FF2E4D" title="ROG Crimson"></button>
+          <button class="st-sw" data-theme="cyan" style="background:#00E5FF" title="Cyber Cyan"></button>
+          <button class="st-sw" data-theme="violet" style="background:#A855F7" title="Hyper Violet"></button>
+          <button class="st-sw" data-theme="gold" style="background:#F59E0B" title="Solar Gold"></button>
+        </div>
+      </div>
+
+      <div class="st-layouts" id="layoutBtns">
+        <button class="st-lbtn active" data-layout="arcs">Arcos Pro</button>
+        <button class="st-lbtn" data-layout="strip">Gaming Strip</button>
+        <button class="st-lbtn" data-layout="vertical">Vertical Riva</button>
+        <button class="st-lbtn" data-layout="pill">Píldora Mini</button>
+      </div>
+
+      <div class="st-row">
+        <span>Opacidad</span>
+        <input type="range" id="opacityRange" min="35" max="100" value="88" style="width:140px;accent-color:var(--a1);" />
+        <span id="opacityVal" style="font-family:Consolas,monospace;color:#fff">88%</span>
+      </div>
+
+      <div class="st-hint">Atajo in-game: Ctrl+Shift+H (Modo Juego Click-Through)</div>
+    </div>
+  </div>
+
+  <script>
+    const ARC_LEN = 132;
+    const LAYOUT_SIZES = {
+      arcs: [324, 212],
+      strip: [470, 62],
+      vertical: [190, 248],
+      pill: [295, 58]
+    };
+
+    const cpuHist = new Array(28).fill(0);
+    let gameMode = false;
+    let prefs = { theme: 'emerald', layout: 'arcs', opacity: 88 };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('sospc_hud_prefs') || '{}');
+      prefs = { ...prefs, ...saved };
+    } catch {}
+
+    function savePrefs() {
+      try { localStorage.setItem('sospc_hud_prefs', JSON.stringify(prefs)); } catch {}
+    }
+
+    function applyPrefs() {
+      document.body.classList.remove('theme-emerald', 'theme-rog', 'theme-cyan', 'theme-violet', 'theme-gold');
+      document.body.classList.add(`theme-${prefs.theme}`);
+
+      document.body.classList.remove('layout-arcs', 'layout-strip', 'layout-vertical', 'layout-pill');
+      document.body.classList.add(`layout-${prefs.layout}`);
+
+      document.documentElement.style.setProperty('--bg-alpha', (prefs.opacity / 100).toFixed(2));
+      document.getElementById('opacityRange').value = prefs.opacity;
+      document.getElementById('opacityVal').textContent = `${prefs.opacity}%`;
+
+      document.querySelectorAll('#themeSwatches .st-sw').forEach((b) =>
+        b.classList.toggle('active', b.dataset.theme === prefs.theme)
+      );
+      document.querySelectorAll('#layoutBtns .st-lbtn').forEach((b) =>
+        b.classList.toggle('active', b.dataset.layout === prefs.layout)
+      );
+
+      const sz = LAYOUT_SIZES[prefs.layout] || LAYOUT_SIZES.arcs;
+      window.sospcWidget.resize(sz[0], sz[1]);
+    }
+
+    function setArc(el, pct, color) {
+      const clamped = Math.max(0, Math.min(100, pct || 0));
+      el.style.strokeDashoffset = (ARC_LEN * (1 - clamped / 100)).toFixed(1);
+      if (color) el.style.stroke = color;
+    }
+
+    function tempColor(c) {
+      if (c >= 82) return '#FF2E4D';
+      if (c >= 70) return '#F59E0B';
+      return getComputedStyle(document.body).getPropertyValue('--a1').trim() || '#10B981';
+    }
+
+    function drawMiniSpark() {
+      const c = document.getElementById('hudSpark');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      const a1 = getComputedStyle(document.body).getPropertyValue('--a1').trim() || '#10B981';
+      const a2 = getComputedStyle(document.body).getPropertyValue('--a2').trim() || '#00E5FF';
+      const step = w / (cpuHist.length - 1);
+      ctx.beginPath();
+      cpuHist.forEach((v, i) => {
+        const x = i * step;
+        const y = h - (Math.max(0, Math.min(100, v)) / 100) * (h - 4) - 2;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, a1);
+      grad.addColorStop(1, a2);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    async function tick() {
+      try {
+        const d = await window.sospcWidget.getLiveTelemetry();
+        const cpu = d.cpuPercent || 0;
+        const ram = d.ramPercent || 0;
+        const a1 = getComputedStyle(document.body).getPropertyValue('--a1').trim() || '#10B981';
+        const a2 = getComputedStyle(document.body).getPropertyValue('--a2').trim() || '#00E5FF';
+
+        cpuHist.push(cpu);
+        if (cpuHist.length > 28) cpuHist.shift();
+        drawMiniSpark();
+
+        // Arcs
+        document.getElementById('valCpu').textContent = `${Math.round(cpu)}%`;
+        document.getElementById('valRam').textContent = `${Math.round(ram)}%`;
+        setArc(document.getElementById('ringCpu'), cpu, cpu >= 90 ? '#FF2E4D' : cpu >= 75 ? '#F59E0B' : a2);
+        setArc(document.getElementById('ringRam'), ram, ram >= 90 ? '#FF2E4D' : ram >= 80 ? '#F59E0B' : a1);
+
+        // Strip / Vertical / Pill
+        document.getElementById('sCpu').textContent = `${Math.round(cpu)}%`;
+        document.getElementById('sRam').textContent = `${Math.round(ram)}%`;
+        document.getElementById('vCpu').textContent = `${Math.round(cpu)}%`;
+        document.getElementById('vRam').textContent = `${Math.round(ram)}%`;
+        document.getElementById('vfCpu').style.width = `${Math.min(100, cpu)}%`;
+        document.getElementById('vfRam').style.width = `${Math.min(100, ram)}%`;
+        document.getElementById('pCpu').textContent = `CPU ${Math.round(cpu)}%`;
+        document.getElementById('pRam').textContent = `RAM ${Math.round(ram)}%`;
+
+        const usedGB = (d.usedMem / (1024 ** 3)).toFixed(1);
+        const totGB = (d.totalMem / (1024 ** 3)).toFixed(0);
+        document.getElementById('footRam').innerHTML = `RAM <strong>${usedGB}/${totGB}G</strong>`;
+
+        const gpuT = d.gpu && d.gpu.tempC != null ? d.gpu.tempC : null;
+        if (gpuT != null) {
+          const col = tempColor(gpuT);
+          const util = d.gpu.utilPercent != null ? `${d.gpu.utilPercent}%` : '';
+          const vram = d.gpu.vramUsedMB != null ? `${(d.gpu.vramUsedMB / 1024).toFixed(1)}G` : '—';
+          const fan = d.gpu.fanPercent != null ? `${d.gpu.fanPercent}%` : '—';
+          const watts = d.gpu.powerWatts != null ? ` ${Math.round(d.gpu.powerWatts)}W` : '';
+
+          document.getElementById('valGpu').textContent = `${gpuT}°C`;
+          setArc(document.getElementById('ringGpu'), Math.min(100, gpuT), col);
+          document.getElementById('footGpu').innerHTML = `GPU <strong>${util} • ${vram}${watts}</strong>`;
+          document.getElementById('sGpu').textContent = `${gpuT}°C`;
+          document.getElementById('sGpu').style.color = col;
+          document.getElementById('sVram').textContent = vram;
+          document.getElementById('sFan').textContent = fan;
+          document.getElementById('vGpu').textContent = `${gpuT}°C (${util})`;
+          document.getElementById('vfGpu').style.width = `${Math.min(100, gpuT)}%`;
+          document.getElementById('vExtra').textContent = `${vram} • Fan ${fan}`;
+          document.getElementById('pGpu').textContent = `GPU ${gpuT}°C`;
+          document.getElementById('pGpu').style.color = col;
+        } else {
+          document.getElementById('valGpu').textContent = 'N/D';
+          document.getElementById('sGpu').textContent = 'N/D';
+          document.getElementById('vGpu').textContent = 'N/D';
+          document.getElementById('pGpu').textContent = 'GPU N/D';
+          setArc(document.getElementById('ringGpu'), 0, '#64748B');
+        }
+
+        // HWiNFO Anomaly Pulse
+        const hud = document.getElementById('hudRoot');
+        const al = document.getElementById('hAlert');
+        let lvl = '', msg = '';
+        if (gpuT != null && gpuT >= 85) { lvl = 'crit'; msg = `GPU ${gpuT}°C`; }
+        else if (ram >= 92) { lvl = 'crit'; msg = `RAM ${Math.round(ram)}%`; }
+        else if (cpu >= 95) { lvl = 'crit'; msg = `CPU ${Math.round(cpu)}%`; }
+        else if (gpuT != null && gpuT >= 75) { lvl = 'warn'; msg = `GPU ${gpuT}°C`; }
+        else if (ram >= 85) { lvl = 'warn'; msg = `RAM ${Math.round(ram)}%`; }
+        else if (cpu >= 85) { lvl = 'warn'; msg = `CPU ${Math.round(cpu)}%`; }
+
+        hud.classList.remove('alert-warn', 'alert-crit');
+        al.className = 'h-alert';
+        if (lvl === 'crit') { hud.classList.add('alert-crit'); al.className = 'h-alert show'; al.textContent = `⚠ ${msg}`; }
+        else if (lvl === 'warn') { hud.classList.add('alert-warn'); al.className = 'h-alert show warn'; al.textContent = `⚠ ${msg}`; }
+      } catch {}
+    }
+
+    // Controls
+    document.getElementById('btnSettings').addEventListener('click', (e) => {
+      const dr = document.getElementById('settingsDrawer');
+      const open = dr.classList.toggle('open');
+      e.currentTarget.classList.toggle('active', open);
+      // Ensure window is tall enough when drawer is open
+      if (open && (prefs.layout === 'strip' || prefs.layout === 'pill')) {
+        window.sospcWidget.resize(324, 212);
+      } else if (!open) {
+        const sz = LAYOUT_SIZES[prefs.layout] || LAYOUT_SIZES.arcs;
+        window.sospcWidget.resize(sz[0], sz[1]);
+      }
+    });
+
+    document.querySelectorAll('#themeSwatches .st-sw').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        prefs.theme = btn.dataset.theme;
+        savePrefs();
+        applyPrefs();
+        drawMiniSpark();
+      });
+    });
+
+    document.querySelectorAll('#layoutBtns .st-lbtn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        prefs.layout = btn.dataset.layout;
+        savePrefs();
+        document.getElementById('settingsDrawer').classList.remove('open');
+        document.getElementById('btnSettings').classList.remove('active');
+        applyPrefs();
+      });
+    });
+
+    document.getElementById('opacityRange').addEventListener('input', (e) => {
+      prefs.opacity = Number(e.target.value) || 88;
+      savePrefs();
+      document.documentElement.style.setProperty('--bg-alpha', (prefs.opacity / 100).toFixed(2));
+      document.getElementById('opacityVal').textContent = `${prefs.opacity}%`;
+    });
+
+    document.getElementById('btnGameMode').addEventListener('click', async () => {
+      document.getElementById('settingsDrawer').classList.remove('open');
+      const res = await window.sospcWidget.setGameMode(!gameMode);
+      gameMode = Boolean(res?.enabled);
+      document.body.classList.toggle('game-mode', gameMode);
+      document.getElementById('btnGameMode').classList.toggle('active', gameMode);
+    });
+
+    window.sospcWidget.onGameMode(({ enabled }) => {
+      gameMode = Boolean(enabled);
+      document.body.classList.toggle('game-mode', gameMode);
+      document.getElementById('btnGameMode').classList.toggle('active', gameMode);
+    });
+
+    document.getElementById('btnMain').addEventListener('click', () => window.sospcWidget.focusMain());
+    document.getElementById('btnClose').addEventListener('click', () => window.sospcWidget.close());
+
+    applyPrefs();
+    tick();
+    setInterval(tick, 1800);
+  </script>
+</body>
+</html>

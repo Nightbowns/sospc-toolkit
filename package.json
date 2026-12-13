@@ -1,0 +1,58 @@
+{
+  "name": "sospc-toolkit",
+  "version": "2.9.0-beta",
+  "description": "SOSPC.cl Toolkit — Suite técnica portable de diagnóstico, mantenimiento y asistencia remota para Windows (Electron + Rust)",
+  "author": "SOSPC.cl",
+  "license": "MIT",
+  "homepage": "https://sospc.cl",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nightbowns/sospc-toolkit.git"
+  },
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:rust": "cargo build --release --manifest-path rust/Cargo.toml && powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path assets/bin | Out-Null; Copy-Item -Force rust/target/release/sospc-native.exe assets/bin/sospc-native.exe\"",
+    "build:portable": "electron-builder --win portable",
+    "build:installer": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "cl.sospc.toolkit",
+    "productName": "SOSPC Toolkit",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "assets/bin/**"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "SOSPC-Toolkit-Portable-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "SOSPC-Toolkit-Portable-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

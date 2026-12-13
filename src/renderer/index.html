@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOSPC Toolkit — Analizador de Disco &amp; Soporte Técnico</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom Frameless Titlebar -->
+  <header class="titlebar">
+    <div class="titlebar-left">
+      <img src="../../assets/icon.png" alt="SOSPC" class="titlebar-icon" />
+      <span class="titlebar-title">SOSPC<span class="accent">.cl</span> Toolkit</span>
+      <span class="titlebar-badge">PORTABLE</span>
+    </div>
+    <div class="titlebar-center">
+      <div class="host-pill" id="hostPill">
+        <span class="status-dot"></span>
+        <span id="hostLabel">Cargando equipo...</span>
+      </div>
+    </div>
+    <div class="titlebar-controls">
+      <button class="titlebar-theme-btn" id="btnAppTheme" title="Cambiar tema de la interfaz (Noche / Atardecer / Día / Auto)">🌙 Noche</button>
+      <button class="titlebar-widget-btn" id="btnTitlebarWidget" title="Mostrar / Ocultar Widget Flotante en el Escritorio">⚡ Widget</button>
+      <button class="win-btn" id="btnMin" title="Minimizar" aria-label="Minimizar">
+        <svg viewBox="0 0 12 12"><rect x="2" y="5.5" width="8" height="1.2" fill="currentColor"/></svg>
+      </button>
+      <button class="win-btn" id="btnMax" title="Maximizar / Restaurar" aria-label="Maximizar">
+        <svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+      <button class="win-btn win-close" id="btnClose" title="Cerrar" aria-label="Cerrar">
+        <svg viewBox="0 0 12 12"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Modular Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-block">
+        <img src="../../assets/logo.svg" alt="SOSPC.cl Toolkit" class="brand-logo" />
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-section-label">HERRAMIENTAS ACTIVAS</div>
+        <button class="nav-item active" data-view="disk">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v9l6.36 6.36"/>
+          </svg>
+          <span>Analizador de Disco</span>
+          <span class="nav-pill ai-pill">IA</span>
+        </button>
+
+        <button class="nav-item" data-view="processes">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19h16M4 15l4-5 4 3 4-6 4 4"/>
+          </svg>
+          <span>Procesos</span>
+          <span class="nav-pill ai-pill">IA</span>
+        </button>
+
+        <button class="nav-item" data-view="apps">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Apps Instaladas</span>
+          <span class="nav-pill ai-pill">IA</span>
+        </button>
+
+        <button class="nav-item" data-view="remote">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="4" width="20" height="13" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+            <circle cx="12" cy="10.5" r="2.2"/>
+          </svg>
+          <span>Soporte Remoto</span>
+          <span class="nav-pill live-pill">LAN</span>
+        </button>
+
+        <button class="nav-item" data-view="system">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>Monitor &amp; SMART</span>
+          <span class="nav-pill live-pill">VIVO</span>
+        </button>
+
+        <button class="nav-item" data-view="styler">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="13.5" cy="6.5" r="1.5"/>
+            <circle cx="17.5" cy="10.5" r="1.5"/>
+            <circle cx="8.5" cy="7.5" r="1.5"/>
+            <circle cx="6.5" cy="12.5" r="1.5"/>
+            <path d="M12 2a10 10 0 000 20 2 2 0 002-2v-.5a1.5 1.5 0 011.5-1.5H17a5 5 0 005-5c0-6-4.5-11-10-11z"/>
+          </svg>
+          <span>Personalizar Win11</span>
+          <span class="nav-pill styler-pill">TEMA</span>
+        </button>
+
+        <button class="nav-item" data-view="repair">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <span>Reparación Win</span>
+          <span class="nav-pill repair-pill">CMD</span>
+        </button>
+
+        <button class="nav-item" data-view="cleaner">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
+          </svg>
+          <span>Limpieza Rápida</span>
+          <span class="nav-pill live-pill">GB</span>
+        </button>
+
+        <div class="nav-section-label">PRÓXIMOS MÓDULOS</div>
+        <button class="nav-item muted" data-view="roadmap" data-module="startup">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <span>Inicio de Windows</span>
+          <span class="nav-pill">Pronto</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="ai-config-btn" id="btnOpenAiConfig" title="Configurar proveedor de IA gratuita">
+          <span class="ai-spark">✦</span>
+          <span id="sidebarAiLabel">IA Gratis: Pollinations</span>
+        </button>
+        <div class="tech-badge">
+          <span class="tech-dot"></span>
+          Modo Soporte Técnico
+        </div>
+        <div class="version-line">v2.9.0-beta • sospc.cl</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- VIEW: DISK ANALYZER (Compact Viewport-Locked Layout) -->
+      <section class="view active disk-view-compact" id="view-disk">
+        <div class="disk-top-bar">
+          <div class="disk-top-title">
+            <h1>Analizador de Espacio en Disco</h1>
+            <span class="disk-tech-tag">✦ IA + Detector Sensible</span>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-cyan btn-sm hidden" id="btnExportReport" title="Exportar reporte HTML para el cliente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+              Exportar HTML
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnRefreshDrives" title="Actualizar lista de discos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+              Actualizar
+            </button>
+            <button class="btn btn-primary btn-sm" id="btnPickFolder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+              Analizar Carpeta...
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Single-Row Drives Strip -->
+        <div class="drives-strip" id="drivesGrid">
+          <div class="drive-skeleton">Detectando unidades de Windows...</div>
+        </div>
+
+        <!-- Live Scan Progress Card (Compact) -->
+        <div class="scan-banner compact hidden" id="scanBanner">
+          <div class="scan-banner-top">
+            <div class="scan-status-group">
+              <span class="spinner"></span>
+              <div>
+                <div class="scan-title">Analizando <strong id="scanTargetLabel">...</strong></div>
+                <div class="scan-current-path mono" id="scanCurrentPath">Iniciando escaneo concurrente...</div>
+              </div>
+            </div>
+            <div class="scan-live-stats">
+              <span><strong id="liveFiles">0</strong> arch.</span>
+              <span><strong id="liveDirs">0</strong> carp.</span>
+              <span><strong id="liveBytes">0 B</strong></span>
+              <span><strong id="liveElapsed">0.0 s</strong></span>
+            </div>
+            <button class="btn btn-danger-outline btn-sm" id="btnCancelScan">Detener</button>
+          </div>
+          <div class="scan-progress-track">
+            <div class="scan-progress-bar indeterminate"></div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="24" cy="24" r="18" stroke="#00E5FF" stroke-opacity="0.45"/>
+              <path d="M24 6v18l12.7 12.7" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="4" fill="#10B981"/>
+            </svg>
+          </div>
+          <h2>Selecciona un disco o carpeta para comenzar</h2>
+          <p>Haz clic en cualquier unidad arriba o elige una carpeta específica (por ejemplo, <code>C:\Users</code>) para ver qué está ocupando espacio, detectar contenido sensible y consultar a la IA.</p>
+        </div>
+
+        <!-- Results Container (Fills remaining viewport height) -->
+        <div class="results-area compact hidden" id="resultsArea">
+          <!-- Compact Unified Summary + Category Strip -->
+          <div class="disk-summary-strip">
+            <div class="disk-kpis-inline">
+              <div class="kpi-chip">
+                <span class="kpi-chip-lbl">Analizado</span>
+                <strong class="emerald" id="kpiTotalSize">0 B</strong>
+              </div>
+              <div class="kpi-chip">
+                <span class="kpi-chip-lbl">Archivos</span>
+                <strong id="kpiTotalFiles">0</strong>
+              </div>
+              <div class="kpi-chip">
+                <span class="kpi-chip-lbl">Carpetas</span>
+                <strong id="kpiTotalDirs">0</strong>
+              </div>
+              <div class="kpi-chip">
+                <span class="kpi-chip-lbl">Tiempo</span>
+                <strong id="kpiElapsed">0.0 s</strong>
+              </div>
+            </div>
+            <div class="disk-cat-compact">
+              <div class="category-bar compact" id="categoryBar"></div>
+              <div class="category-legend compact" id="categoryLegend"></div>
+            </div>
+          </div>
+
+          <!-- Tabs + Sensitive Filter -->
+          <div class="tabs-bar compact">
+            <button class="tab-btn active" data-tab="explorer">Explorador de Carpetas</button>
+            <button class="tab-btn" data-tab="topfiles">Top Archivos Pesados</button>
+            <button class="tab-btn" data-tab="search">Buscador Global</button>
+            <div class="tabs-right-tools">
+              <button class="btn-sensitive-filter" id="btnToggleSensitiveOnly" title="Mostrar solo carpetas con contenido sensible/personal detectado">
+                🔒 Solo Sensibles (<span id="sensitiveCountBadge">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Split: Files Area (Primary) + Collapsible AI Folder Drawer -->
+          <div class="disk-workspace-split">
+            <div class="disk-files-pane">
+              <!-- TAB 1: FOLDER EXPLORER -->
+              <div class="tab-panel active" id="tab-explorer">
+                <div class="explorer-toolbar compact">
+                  <button class="btn btn-ghost btn-sm" id="btnUpFolder" disabled title="Subir un nivel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Subir
+                  </button>
+                  <div class="breadcrumbs" id="breadcrumbs"></div>
+                  <button class="btn btn-cyan btn-sm" id="btnAnalyzeCurrentFolder" title="Pedir a la IA un análisis técnico de la carpeta actual">
+                    ✦ IA Carpeta Actual
+                  </button>
+                  <div class="inline-search">
+                    <input type="text" id="folderFilterInput" placeholder="Filtrar carpeta..." />
+                  </div>
+                </div>
+
+                <div class="table-wrap scrollable-pane">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th class="col-name">Nombre</th>
+                        <th class="col-size">Tamaño</th>
+                        <th class="col-bar">% Carpeta</th>
+                        <th class="col-items">Contenido</th>
+                        <th class="col-date">Modificado</th>
+                        <th class="col-actions">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="explorerBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- TAB 2: TOP LARGEST FILES -->
+              <div class="tab-panel" id="tab-topfiles">
+                <div class="table-wrap scrollable-pane">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th class="col-name">Archivo y Ubicación</th>
+                        <th class="col-cat">Categoría</th>
+                        <th class="col-size">Tamaño</th>
+                        <th class="col-date">Modificado</th>
+                        <th class="col-actions">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="topFilesBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- TAB 3: GLOBAL SEARCH -->
+              <div class="tab-panel" id="tab-search">
+                <div class="search-controls compact">
+                  <input type="text" id="globalSearchInput" placeholder="Buscar por nombre, extensión (ej. .iso, .mp4, backup)..." />
+                  <select id="globalMinSize">
+                    <option value="0">Cualquier tamaño</option>
+                    <option value="10485760">&gt; 10 MB</option>
+                    <option value="52428800">&gt; 50 MB</option>
+                    <option value="104857600" selected>&gt; 100 MB</option>
+                    <option value="524288000">&gt; 500 MB</option>
+                    <option value="1073741824">&gt; 1 GB</option>
+                  </select>
+                  <select id="globalCategory">
+                    <option value="all">Todas las categorías</option>
+                    <option value="videos">Videos</option>
+                    <option value="images">Imágenes</option>
+                    <option value="archives">Comprimidos / ISO</option>
+                    <option value="installers">Instaladores / Apps</option>
+                    <option value="documents">Documentos</option>
+                    <option value="audio">Audio</option>
+                    <option value="system">Sistema / Logs / Temp</option>
+                    <option value="other">Otros</option>
+                  </select>
+                  <button class="btn btn-primary btn-sm" id="btnRunSearch">Buscar</button>
+                </div>
+                <div class="table-wrap scrollable-pane">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th class="col-name">Archivo y Ubicación</th>
+                        <th class="col-cat">Categoría</th>
+                        <th class="col-size">Tamaño</th>
+                        <th class="col-actions">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="searchBody">
+                      <tr><td colspan="4" class="empty-cell">Usa los filtros arriba y presiona Buscar para localizar archivos pesados.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsible AI Folder Inspector Drawer -->
+            <aside class="disk-ai-drawer hidden" id="diskAiDrawer">
+              <div class="disk-ai-drawer-head">
+                <span>✦ Inspector Técnico IA</span>
+                <button class="icon-btn" id="btnCloseDiskAiDrawer" title="Cerrar panel IA">✕</button>
+              </div>
+              <div class="disk-ai-drawer-body" id="diskAiInspector"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: PROCESSES + AI -->
+      <section class="view" id="view-processes">
+        <div class="view-header">
+          <div>
+            <h1>Administrador de Procesos + IA</h1>
+            <p class="subtitle">Identifica qué hace cada proceso abierto con IA gratuita para cerrar lo innecesario o ubicar su programa.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-cyan" id="btnBatchAnalyzeProcs" title="Analiza los 5 procesos con más RAM no críticos">
+              ✦ Analizar Top 5 con IA
+            </button>
+            <button class="btn btn-secondary" id="btnRefreshProcs">Actualizar</button>
+          </div>
+        </div>
+
+        <div class="kpi-row kpi-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Procesos Activos</span>
+            <span class="kpi-value" id="procKpiCount">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">RAM en Procesos</span>
+            <span class="kpi-value emerald" id="procKpiRam">0 GB</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Analizados con IA</span>
+            <span class="kpi-value" id="procKpiAnalyzed">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Opcionales / Sospechosos</span>
+            <span class="kpi-value warn-text" id="procKpiFlagged">0</span>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <input type="text" id="procSearchInput" class="search-input" placeholder="Buscar proceso, empresa o ruta (ej. chrome, adobe, updater)..." />
+          <select id="procSortSelect" class="select-input">
+            <option value="ram">Mayor consumo RAM</option>
+            <option value="cpu">Mayor tiempo CPU</option>
+            <option value="name">Nombre A–Z</option>
+            <option value="pid">PID</option>
+          </select>
+          <label class="check-label">
+            <input type="checkbox" id="procHideCritical" />
+            <span>Ocultar críticos de Windows</span>
+          </label>
+        </div>
+
+        <div class="split-workspace">
+          <div class="table-wrap split-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Proceso y Descripción</th>
+                  <th>PID</th>
+                  <th>RAM</th>
+                  <th>Veredicto IA</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="processesBody">
+                <tr><td colspan="5" class="empty-cell">Cargando procesos activos...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="ai-inspector glass-panel" id="procAiInspector">
+            <div class="ai-inspector-empty">
+              <div class="ai-orb">✦</div>
+              <h3>Asistente IA de Procesos</h3>
+              <p>Haz clic en <strong>✦ IA</strong> en cualquier proceso para saber exactamente qué hace, qué programa lo controla y si conviene cerrarlo o desinstalarlo.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW: INSTALLED APPS + AI -->
+      <section class="view" id="view-apps">
+        <div class="view-header">
+          <div>
+            <h1>Aplicaciones Instaladas + IA</h1>
+            <p class="subtitle">Revisa el software instalado en el equipo, consulta a la IA si es necesario o prescindible y desinstala directamente.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-cyan" id="btnBatchAnalyzeApps" title="Analiza las primeras 5 aplicaciones visibles">
+              ✦ Analizar 5 visibles con IA
+            </button>
+            <button class="btn btn-secondary" id="btnRefreshApps">Actualizar</button>
+          </div>
+        </div>
+
+        <div class="kpi-row kpi-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Apps Instaladas</span>
+            <span class="kpi-value" id="appsKpiCount">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Tamaño Estimado</span>
+            <span class="kpi-value emerald" id="appsKpiSize">0 GB</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Analizadas con IA</span>
+            <span class="kpi-value" id="appsKpiAnalyzed">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Prescindibles / Sospechosas</span>
+            <span class="kpi-value warn-text" id="appsKpiFlagged">0</span>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <input type="text" id="appsSearchInput" class="search-input" placeholder="Buscar programa o fabricante (ej. McAfee, Adobe, Driver, Bar)..." />
+          <select id="appsSortSelect" class="select-input">
+            <option value="name">Nombre A–Z</option>
+            <option value="size">Mayor tamaño</option>
+            <option value="publisher">Fabricante</option>
+            <option value="date">Instalación reciente</option>
+          </select>
+        </div>
+
+        <div class="split-workspace">
+          <div class="table-wrap split-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Aplicación y Fabricante</th>
+                  <th>Versión</th>
+                  <th>Tamaño</th>
+                  <th>Veredicto IA</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="appsBody">
+                <tr><td colspan="5" class="empty-cell">Cargando aplicaciones instaladas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="ai-inspector glass-panel" id="appAiInspector">
+            <div class="ai-inspector-empty">
+              <div class="ai-orb">✦</div>
+              <h3>Asistente IA de Software</h3>
+              <p>Selecciona cualquier programa y pulsa <strong>✦ IA</strong> para identificar si es un componente esencial, software opcional/bloatware o algo sospechoso.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW: REMOTE SUPPORT (USER DEFAULT + ADMIN LOGIN) -->
+      <section class="view" id="view-remote">
+        <div class="view-header">
+          <div>
+            <h1>Soporte Remoto SOSPC.cl</h1>
+            <p class="subtitle">Asistencia remota propia por Internet y Red Local • Sin límites comerciales • Directo a tu máquina.</p>
+          </div>
+          <div class="remote-mode-switch">
+            <button class="mode-btn active" data-remote-mode="client">Modo Usuario (Cliente)</button>
+            <button class="mode-btn" data-remote-mode="admin">🔒 Modo Admin (Técnico)</button>
+          </div>
+        </div>
+
+        <!-- SUBVIEW: CLIENT (USER) MODE — DEFAULT -->
+        <div class="remote-pane active" id="remote-client-pane">
+          <div class="client-split-grid">
+            <!-- Left: Remote Screen Share Connection -->
+            <div class="client-card glass-panel" style="margin:0;max-width:none;">
+              <div class="client-head">
+                <div class="ai-orb">⚡</div>
+                <div style="flex:1;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <h2>Asistencia Remota SOSPC.cl</h2>
+                    <span class="priv-badge" id="clientPrivBadge">👤 Modo Estándar</span>
+                  </div>
+                  <p>Dicta tu código de 6 números a tu técnico o pega el código directo que él te envíe.</p>
+                </div>
+              </div>
+
+              <div id="clientFormArea">
+                <!-- AnyDesk-style 6-Digit Client Code -->
+                <div class="anydesk-code-box">
+                  <div>
+                    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#94A3B8;font-weight:700;">Tu Código de Asistencia (6 números)</div>
+                    <div class="anydesk-code-digits mono" id="clientOwnPinDisplay">--- ---</div>
+                    <div class="anydesk-code-sub" id="clientWaitingStatusText">Preparando sala de espera segura...</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    <button class="btn btn-primary btn-sm" id="btnCopyClientOwnPin">📋 Copiar mi código</button>
+                    <button class="btn btn-secondary btn-sm hidden" id="btnClientElevateNow" title="Permite que el técnico pueda instalar programas y reparar Windows sin bloqueos">🛡️ Abrir como Administrador</button>
+                  </div>
+                </div>
+
+                <label class="consent-check" style="margin-bottom:12px;">
+                  <input type="checkbox" id="clientConsentCheck" checked />
+                  <span>Autorizo a mi técnico de <strong>SOSPC.cl</strong> a ver mi pantalla y controlar mi mouse/teclado durante esta sesión.</span>
+                </label>
+
+                <!-- Single Simple Box for Direct Code from Technician (Tunnel / P2P / LAN) -->
+                <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:12px;">
+                  <label class="field-label">¿Tu técnico te envió un Código Directo por WhatsApp? Pégalo aquí:</label>
+                  <div style="display:flex;gap:8px;">
+                    <input type="text" id="clientQuickCodeInput" class="field-input mono" placeholder="Ej: SOSPC:nodo-chile:482913" />
+                    <button class="btn btn-cyan" id="btnClientQuickConnect" style="white-space:nowrap;">⚡ Conectar Ahora</button>
+                  </div>
+                </div>
+
+                <!-- Collapsible Manual LAN IP / Port (Clean UI, 100% compatible) -->
+                <details class="details-clean">
+                  <summary>⚙️ Conexión manual en red local (IP / Puerto / PIN)</summary>
+                  <div class="client-ip-port-row" style="margin-top:6px;">
+                    <div>
+                      <label class="field-label">IP o Dominio del Técnico</label>
+                      <input type="text" id="clientHostInput" class="field-input mono" placeholder="Ej: 192.168.1.25" />
+                    </div>
+                    <div>
+                      <label class="field-label">Puerto</label>
+                      <input type="number" id="clientPortInput" class="field-input mono" value="47820" min="1" max="65535" />
+                    </div>
+                  </div>
+                  <label class="field-label">PIN de 6 dígitos</label>
+                  <input type="text" id="clientPinInput" class="field-input mono pin-input" maxlength="6" placeholder="Ej: 482913" />
+                  <button class="btn btn-secondary client-connect-btn" id="btnClientConnect" style="margin-top:8px;">
+                    Conectar por IP / Red Local
+                  </button>
+                </details>
+              </div>
+
+              <div id="clientConnectedArea" class="hidden">
+                <div class="client-live-banner">
+                  <span class="status-dot"></span>
+                  <div style="flex:1;">
+                    <strong>Sesión de Soporte SOSPC.cl Activa</strong>
+                    <div class="mono" style="font-size:11.5px;color:#94A3B8" id="clientLiveInfo">Conectado...</div>
+                  </div>
+                  <button class="btn btn-cyan btn-sm hidden" id="btnClientElevateInSession" title="Reinicia en 2 segundos con permisos de Administrador y reconecta solo">🛡️ Dar Modo Admin</button>
+                </div>
+
+                <label class="check-label" style="margin: 10px 0; width: 100%; justify-content: center;">
+                  <input type="checkbox" id="clientAllowControl" checked />
+                  <span>Permitir control remoto de mouse, teclado y herramientas</span>
+                </label>
+
+                <div id="clientReceivedFilesBox" class="received-files-box hidden">
+                  <strong>📁 Archivos recibidos del técnico:</strong>
+                  <div id="clientReceivedFilesList" style="margin-top:4px;display:flex;flex-direction:column;gap:4px;"></div>
+                </div>
+
+                <!-- Live Session Chat -->
+                <div class="chat-box compact-chat">
+                  <div class="chat-box-head">
+                    <span>💬 Chat en vivo con tu técnico</span>
+                    <span class="mono" style="font-size:10px;color:#10B981" id="clientTransportBadge">Encriptado</span>
+                  </div>
+                  <div class="chat-messages" id="clientWsChatMsgs">
+                    <div class="chat-empty">Aquí verás los mensajes de tu técnico durante el soporte.</div>
+                  </div>
+                  <div class="chat-input-row">
+                    <input type="text" id="clientWsChatInput" class="field-input" placeholder="Escribe un mensaje a tu técnico..." />
+                    <button class="btn btn-primary btn-sm" id="btnClientWsChatSend">Enviar</button>
+                  </div>
+                </div>
+
+                <button class="btn btn-danger client-connect-btn" id="btnClientDisconnect" style="margin-top:10px;">
+                  DESCONECTAR AHORA
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Direct Internet Chat (sospc.cl Online Presence) -->
+            <div class="glass-panel cloud-chat-card">
+              <div class="panel-head" style="margin-bottom:8px;">
+                <span class="panel-title">💬 Chat Directo con Técnico SOSPC.cl</span>
+                <span class="server-pill offline" id="clientCloudStatusPill">Verificando...</span>
+              </div>
+              <p class="ai-note" id="clientCloudNote" style="margin:0 0 10px;">
+                Comprobando si tu técnico de <strong>sospc.cl</strong> está conectado en este momento...
+              </p>
+
+              <div class="chat-messages cloud-msgs" id="clientCloudMsgs">
+                <div class="chat-empty">Cuando el técnico esté En Línea podrás chatear aquí antes de compartir tu pantalla.</div>
+              </div>
+
+              <div class="chat-input-row" style="margin-top:8px;">
+                <input type="text" id="clientCloudInput" class="field-input" placeholder="Escribe tu consulta al técnico..." disabled />
+                <button class="btn btn-cyan btn-sm" id="btnClientCloudSend" disabled>Enviar</button>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;">
+                <button class="btn btn-ghost btn-sm" id="btnClientCloudRefresh">↻ Comprobar estado</button>
+                <button class="btn btn-secondary btn-sm" id="btnClientOpenWeb">🌐 Soporte / WhatsApp sospc.cl</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBVIEW: ADMIN MODE (PROTECTED BY TECHNICIAN LOGIN) -->
+        <div class="remote-pane" id="remote-admin-pane">
+          <!-- Admin Login Gate -->
+          <div class="client-card glass-panel" id="adminLoginGate">
+            <div class="client-head">
+              <div class="ai-orb">🔒</div>
+              <div>
+                <h2 id="adminGateTitle">Acceso Técnico SOSPC (Modo Admin)</h2>
+                <p id="adminGateSubtitle">Ingresa tu contraseña local de técnico para recibir y controlar equipos remotos en este PC.</p>
+              </div>
+            </div>
+            <div id="adminLoginForm" style="display:flex;flex-direction:column;gap:10px;">
+              <label class="field-label" id="adminGateInputLabel">Contraseña Local de Técnico</label>
+              <input type="password" id="adminLoginPassInput" class="field-input mono" placeholder="Ingresa tu clave local" />
+              <button class="btn btn-primary client-connect-btn" id="btnAdminLogin">Ingresar a Modo Admin</button>
+              <p class="ai-note" style="text-align:center" id="adminGateHint">Tu clave se guarda cifrada localmente en este equipo (nunca se sube a servidores externos).</p>
+            </div>
+          </div>
+
+          <!-- Admin Unlocked Workspace -->
+          <div id="adminUnlockedArea" class="hidden">
+            <div class="admin-topbar">
+              <span class="mono" style="font-size:12px;color:#10B981">● Centro de Control Remoto SOSPC.cl — Usando tu PC e Internet</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" id="btnAdminToggleOnline" title="Activa tu estado En Línea en sospc.cl para recibir chats de clientes">⚪ Ponerse En Línea (Chat)</button>
+                <button class="btn btn-cyan btn-sm" id="btnConfigFirewall" title="Abre los puertos 47820-47822 en Windows Firewall para red local">🛡️ Firewall LAN</button>
+                <button class="btn btn-ghost btn-sm" id="btnOpenChangePass">Cambiar clave</button>
+                <button class="btn btn-secondary btn-sm" id="btnLockAdmin">Bloquear Admin</button>
+              </div>
+            </div>
+
+            <!-- NEW HERO PANEL: INTERNET REMOTE SUPPORT (ZERO ROUTER CONFIG, OWN PC & INTERNET) -->
+            <div class="glass-panel wan-hero-panel">
+              <div class="panel-head">
+                <span class="panel-title">🌐 Soporte Remoto por Internet (Sin abrir puertos • Directo a tu PC)</span>
+                <span class="server-pill offline" id="wanTunnelStatusPill">Túnel Internet Apagado</span>
+              </div>
+              <div class="wan-hero-grid">
+                <!-- Left: 1-Click Direct Tunnel to Technician's PC (Works immediately tonight!) -->
+                <div class="wan-subbox">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:13px;color:#F8FAFC;">A) Recibir Cliente en Mi PC (1 Clic)</strong>
+                    <div style="display:flex;gap:6px;">
+                      <button class="btn btn-primary btn-sm" id="btnStartInternetTunnel">🚀 Activar Internet en Mi PC</button>
+                      <button class="btn btn-danger-outline btn-sm hidden" id="btnStopInternetTunnel">Apagar Túnel</button>
+                    </div>
+                  </div>
+                  <p class="ai-note" style="margin:6px 0;" id="wanTunnelHelperText">
+                    Crea un puente seguro hacia tu propio PC saltándose los bloqueos del router de tu proveedor de Internet.
+                  </p>
+                  <div id="wanDirectCodeArea" class="hidden">
+                    <div class="direct-code-display">
+                      <strong class="mono emerald" id="wanDirectCodeValue">SOSPC:...</strong>
+                      <button class="btn btn-cyan btn-sm" id="btnCopyDirectWhatsapp">📋 Copiar para WhatsApp</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Connect by Client's 6-Digit Code / Cloud Waiting Room -->
+                <div class="wan-subbox">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong style="font-size:13px;color:#F8FAFC;">B) Entrar con Código de 6 números del Cliente</strong>
+                    <button class="btn btn-ghost btn-sm" id="btnRefreshWaitingRoom">↻ Buscar</button>
+                  </div>
+                  <div style="display:flex;gap:8px;margin-top:8px;">
+                    <input type="text" id="adminTargetClientCode" class="field-input mono pin-input" maxlength="7" placeholder="Código cliente (ej: 482913)" style="font-size:15px;" />
+                    <button class="btn btn-primary" id="btnConnectByClientCode" style="white-space:nowrap;">⚡ Conectar</button>
+                  </div>
+                  <div id="adminWaitingRoomList" class="lan-peers-list" style="margin-top:8px;max-height:110px;overflow-y:auto;">
+                    <span class="lan-empty">Los clientes con Modo Usuario abierto aparecerán aquí automáticamente al subir <code>toolkit-remote.php</code> a <code>sospc.cl/api/</code>.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ADMIN ONLINE CLOUD CHAT INBOX (sospc.cl) -->
+            <div class="glass-panel hidden" id="adminCloudChatPanel" style="margin-bottom:14px;border-color:rgba(16,185,129,0.38);">
+              <div class="panel-head" style="margin-bottom:8px;">
+                <span class="panel-title">🟢 Bandeja de Chat Online (sospc.cl) — Clientes esperando soporte</span>
+                <button class="btn btn-ghost btn-sm" id="btnAdminCloudRefresh">↻ Actualizar</button>
+              </div>
+              <div class="admin-cloud-split">
+                <div class="cloud-sessions-list" id="adminCloudSessions">
+                  <span class="lan-empty">Esperando mensajes de clientes...</span>
+                </div>
+                <div class="cloud-thread-col">
+                  <div class="chat-messages" id="adminCloudMsgs" style="height:150px;">
+                    <div class="chat-empty">Selecciona un cliente a la izquierda para chatear.</div>
+                  </div>
+                  <div class="chat-input-row" style="margin-top:6px;">
+                    <input type="text" id="adminCloudInput" class="field-input" placeholder="Responder al cliente..." disabled />
+                    <button class="btn btn-cyan btn-sm" id="btnAdminCloudSendInvite" disabled title="Envía tu código directo al chat para que el cliente conecte en 1 clic">⚡ Enviar Remoto</button>
+                    <button class="btn btn-primary btn-sm" id="btnAdminCloudSend" disabled>Enviar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="firewall-warn hidden" id="firewallWarnBanner">
+              <span>⚠️ Windows tiene tu red en perfil <strong>Público</strong>: el Firewall puede bloquear conexiones en red local (el Túnel Internet funciona igual sin tocar esto).</span>
+              <button class="btn btn-primary btn-sm" id="btnFixFirewallInline">Abrir Puertos LAN</button>
+            </div>
+
+            <!-- Remote Screen Viewer (Moved right under Internet Panel for ergonomic workflow!) -->
+            <div class="glass-panel viewer-panel" id="remoteViewerPanel" style="margin-bottom:14px;">
+              <div class="viewer-toolbar">
+                <div class="viewer-status">
+                  <span class="status-dot offline" id="viewerDot"></span>
+                  <strong id="viewerClientName">Esperando conexión del cliente...</strong>
+                  <span class="priv-badge hidden" id="viewerClientPrivBadge">👤 Estándar</span>
+                  <span class="viewer-metrics mono" id="viewerMetrics">—</span>
+                </div>
+                <div class="viewer-controls">
+                  <label class="viewer-mini" id="adminScreenPickerWrap">
+                    🖥️
+                    <select id="adminRemoteScreenSelect" class="select-input compact" disabled>
+                      <option value="0">Pantalla 1</option>
+                    </select>
+                  </label>
+                  <label class="viewer-mini">
+                    FPS
+                    <select id="adminFpsSelect" class="select-input compact">
+                      <option value="12">12</option>
+                      <option value="18">18</option>
+                      <option value="24" selected>24</option>
+                      <option value="30">30 Fluido</option>
+                    </select>
+                  </label>
+                  <label class="viewer-mini">
+                    Calidad
+                    <select id="adminQualitySelect" class="select-input compact">
+                      <option value="0.50">Rápida</option>
+                      <option value="0.72" selected>Equilibrada</option>
+                      <option value="0.88">Alta Nitidez</option>
+                    </select>
+                  </label>
+                  <label class="check-label compact-check">
+                    <input type="checkbox" id="adminControlEnabled" checked />
+                    <span>Control Mouse/Teclado</span>
+                  </label>
+                  <button class="btn btn-cyan btn-sm" id="btnToggleAdminWsChat">💬 Chat <span id="adminChatUnread" class="hidden">(0)</span></button>
+                  <button class="btn btn-secondary btn-sm" id="btnViewerFullscreen">Pantalla Completa</button>
+                  <button class="btn btn-danger-outline btn-sm hidden" id="btnDisconnectClient">Desconectar</button>
+                </div>
+              </div>
+
+              <!-- Pro Technician Action Bar (Active during session) -->
+              <div class="viewer-pro-bar">
+                <div class="viewer-pro-group">
+                  <button class="btn btn-secondary btn-sm" id="btnProSendFile" disabled title="Enviar instalador, script o archivo desde tu PC a Descargas\SOSPC-Soporte del cliente">📁 Enviar Archivo</button>
+                  <button class="btn btn-secondary btn-sm" id="btnProPushClipboard" disabled title="Copia el texto que tienes en tu PC directo al portapapeles del cliente">📤 Pegar mi Texto allá</button>
+                  <button class="btn btn-secondary btn-sm" id="btnProPullClipboard" disabled title="Trae a tu PC el texto que el cliente tenga copiado">📥 Traer Texto de allá</button>
+                  <button class="btn btn-cyan btn-sm" id="btnProRequestAdmin" disabled title="Pide permisos de Administrador en el PC del cliente y reconecta automático en 3 segundos">🛡️ Elevar a Admin</button>
+                  <span class="transfer-progress-pill hidden" id="fileTransferStatusPill">Enviando 0%...</span>
+                </div>
+                <div class="viewer-pro-group">
+                  <select id="adminQuickToolSelect" class="select-input compact" disabled>
+                    <option value="">🧰 Abrir en PC del Cliente...</option>
+                    <option value="taskmgr">Administrador de Tareas</option>
+                    <option value="cmd">Consola CMD</option>
+                    <option value="devmgmt">Administrador de Dispositivos</option>
+                    <option value="appwiz">Desinstalar Programas (appwiz.cpl)</option>
+                    <option value="ncpa">Adaptadores de Red (ncpa.cpl)</option>
+                    <option value="winupdate">Windows Update</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="viewer-with-chat">
+                <div class="viewer-stage" id="viewerStage">
+                  <div class="viewer-placeholder" id="viewerPlaceholder">
+                    <p>Haz clic en <strong>🚀 Activar Internet en Mi PC</strong> para recibir a cualquier cliente sin abrir puertos, o entra con su <strong>Código de 6 números</strong>.</p>
+                    <p class="mono" style="font-size:11.5px;margin-top:6px;color:#64748B">Control nativo en Rust (sin PowerShell), video fluido, envío de archivos y elevación a Administrador.</p>
+                  </div>
+                  <video id="remoteVideo" class="hidden" autoplay playsinline muted tabindex="0"></video>
+                  <canvas id="remoteCanvas" class="hidden" tabindex="0"></canvas>
+                </div>
+                <aside class="ws-chat-drawer hidden" id="adminWsChatDrawer">
+                  <div class="chat-box-head">
+                    <span>💬 Chat de Sesión</span>
+                    <button class="btn btn-ghost btn-sm" id="btnCloseAdminWsChat" style="padding:2px 6px;">×</button>
+                  </div>
+                  <div class="quick-replies">
+                    <button class="qr-btn" data-qr="Por favor presiona 'Sí' en el aviso de Administrador (UAC) que acaba de aparecer en tu pantalla.">🛡️ Pedir Sí (UAC)</button>
+                    <button class="qr-btn" data-qr="Te acabo de enviar un archivo a tu carpeta Descargas\SOSPC-Soporte.">📁 Archivo enviado</button>
+                    <button class="qr-btn" data-qr="Listo por mi lado, ¿puedes probar ahora si funciona bien?">✅ Prueba ahora</button>
+                  </div>
+                  <div class="chat-messages" id="adminWsChatMsgs" style="flex:1;">
+                    <div class="chat-empty">Chat directo con el cliente conectado.</div>
+                  </div>
+                  <div class="chat-input-row">
+                    <input type="text" id="adminWsChatInput" class="field-input" placeholder="Mensaje al cliente..." />
+                    <button class="btn btn-primary btn-sm" id="btnAdminWsChatSend">Enviar</button>
+                  </div>
+                </aside>
+              </div>
+            </div>
+
+            <!-- Collapsible Local Network (LAN) & Advanced Server Settings -->
+            <details class="details-clean">
+              <summary>🏠 Opciones de Red Local (Taller / Mismo Wi-Fi) y Configuración Avanzada de Puerto</summary>
+              <div class="glass-panel lan-radar-box" style="margin:8px 0 14px;">
+                <div class="lan-radar-head">
+                  <span class="radar-pulse"></span>
+                  <strong>Radar LAN — Equipos con SOSPC Toolkit en tu mismo Wi-Fi</strong>
+                </div>
+                <div id="adminLanPeersList" class="lan-peers-list">
+                  <span class="lan-empty">Buscando PCs en Modo Usuario dentro de tu red local...</span>
+                </div>
+              </div>
+
+              <div class="remote-admin-grid">
+                <div class="glass-panel">
+                  <div class="panel-head">
+                    <span class="panel-title">Red Local del Servidor (Tu PC)</span>
+                    <button class="btn btn-ghost btn-sm" id="btnRefreshNet">Re-escanear IP</button>
+                  </div>
+                  <div class="net-info-grid">
+                    <div class="net-box">
+                      <span class="net-label">IP Red Local (LAN)</span>
+                      <select id="adminLanSelect" class="select-input compact mono" style="margin-top:4px;"></select>
+                    </div>
+                    <div class="net-box">
+                      <span class="net-label">IP Pública Detectada</span>
+                      <strong class="mono" id="netPublicIp" style="margin-top:5px;">Detectando...</strong>
+                    </div>
+                  </div>
+                  <div class="field-row">
+                    <div>
+                      <label class="field-label">Puerto Local TCP</label>
+                      <input type="number" id="adminPortInput" class="field-input mono" value="47820" min="1024" max="65535" />
+                    </div>
+                    <div>
+                      <label class="field-label">PIN de Sesión (6 dígitos)</label>
+                      <div class="pin-row">
+                        <input type="text" id="adminPinInput" class="field-input mono pin-input" maxlength="6" />
+                        <button class="btn btn-secondary btn-sm" id="btnNewPin" title="Generar nuevo PIN">↻</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field-row single">
+                    <label class="field-label">Dominio propio opcional (ej. wss://remoto.sospc.cl)</label>
+                    <input type="text" id="adminManualHost" class="field-input mono" placeholder="Opcional si tienes túnel fijo propio" />
+                  </div>
+                  <div class="admin-server-actions">
+                    <button class="btn btn-primary" id="btnStartServer">Iniciar Solo en Red Local (LAN)</button>
+                    <button class="btn btn-danger-outline hidden" id="btnStopServer">Detener Servidor</button>
+                  </div>
+                </div>
+
+                <div class="glass-panel invite-panel">
+                  <div class="panel-head">
+                    <span class="panel-title">Datos Manuales LAN / Túnel</span>
+                    <span class="server-pill offline" id="serverStatusPill">Servidor Apagado</span>
+                  </div>
+                  <div class="invite-box">
+                    <div class="invite-line">
+                      <span>IP LAN:</span>
+                      <strong class="mono emerald" id="inviteLanIp">—</strong>
+                    </div>
+                    <div class="invite-line">
+                      <span>Puerto:</span>
+                      <strong class="mono" id="invitePortText">47820</strong>
+                    </div>
+                    <div class="invite-line">
+                      <span>Túnel / WAN:</span>
+                      <strong class="mono" id="inviteWanText">—</strong>
+                    </div>
+                    <div class="invite-line">
+                      <span>PIN de acceso:</span>
+                      <strong class="mono pin-big" id="invitePinText">------</strong>
+                    </div>
+                  </div>
+                  <div class="invite-buttons">
+                    <button class="btn btn-cyan btn-sm" id="btnCopyLanInvite">Copiar datos LAN</button>
+                    <button class="btn btn-secondary btn-sm" id="btnCopyWanInvite">Copiar invitación WhatsApp</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SYSTEM MONITOR & SMART HEALTH -->
+      <section class="view" id="view-system">
+        <div class="view-header">
+          <div>
+            <h1>Monitor de Sistema &amp; Salud SMART</h1>
+            <p class="subtitle">Telemetría en vivo de CPU, RAM, GPU, temperaturas y estado de salud de discos físicos.</p>
+          </div>
+          <div class="header-actions">
+            <span class="live-indicator" id="monitorLiveBadge"><span class="status-dot"></span> En vivo (2s)</span>
+            <button class="btn btn-cyan btn-sm" id="btnMonitorWidget" title="Abrir Gadget flotante en tu escritorio">⚡ Widget Flotante</button>
+            <button class="btn btn-primary" id="btnDeepSmart" title="Lee atributos SMART crudos con smartctl (requiere UAC)">🛡️ Leer SMART Profundo (Admin)</button>
+            <button class="btn btn-secondary" id="btnRefreshSystem">Actualizar</button>
+          </div>
+        </div>
+
+        <!-- HWiNFO-Style Real-Time Watchdog / Anomaly Panel -->
+        <div class="watchdog-panel ok" id="watchdogPanel">
+          <div class="watchdog-head">
+            <div class="watchdog-title-wrap">
+              <span class="watchdog-dot" id="watchdogDot"></span>
+              <strong id="watchdogHeadline">Vigilante en tiempo real: todos los parámetros en rango normal</strong>
+            </div>
+            <div class="watchdog-actions">
+              <span class="mono" style="font-size:11px;color:#94A3B8" id="watchdogPeaks">Picos — CPU: 0% • RAM: 0% • GPU: —</span>
+              <button class="btn btn-ghost btn-sm" id="btnResetWatchdog">Reiniciar picos</button>
+            </div>
+          </div>
+          <div class="watchdog-alerts hidden" id="watchdogAlertsList"></div>
+        </div>
+
+        <!-- Live Telemetry Cards -->
+        <div class="monitor-top-grid">
+          <div class="glass-panel mon-card" id="cardMonCpu">
+            <div class="mon-head">
+              <span class="mon-label">CPU EN VIVO</span>
+              <strong class="mon-big cyan" id="monCpuVal">0%</strong>
+            </div>
+            <canvas id="cpuSparkCanvas" class="spark-canvas" width="280" height="54"></canvas>
+            <div class="mon-sub" id="monCpuSub">Cargando procesador...</div>
+          </div>
+
+          <div class="glass-panel mon-card" id="cardMonRam">
+            <div class="mon-head">
+              <span class="mon-label">MEMORIA RAM</span>
+              <strong class="mon-big emerald" id="monRamVal">0%</strong>
+            </div>
+            <canvas id="ramSparkCanvas" class="spark-canvas" width="280" height="54"></canvas>
+            <div class="mon-sub" id="monRamSub">Cargando memoria...</div>
+          </div>
+
+          <div class="glass-panel mon-card" id="cardMonGpu">
+            <div class="mon-head">
+              <span class="mon-label">GPU &amp; TEMPERATURA</span>
+              <strong class="mon-big" id="monGpuTemp">—</strong>
+            </div>
+            <div class="gpu-details" id="monGpuDetails">Detectando tarjeta gráfica...</div>
+          </div>
+
+          <div class="glass-panel mon-card" id="cardMonThermal">
+            <div class="mon-head">
+              <span class="mon-label">SENSORES &amp; EQUIPO</span>
+              <strong class="mon-big small-big" id="monUptimeVal">—</strong>
+            </div>
+            <div class="thermal-list" id="monThermalList">Leyendo sensores térmicos...</div>
+          </div>
+        </div>
+
+        <!-- Physical Disks SMART Health -->
+        <div class="glass-panel smart-panel">
+          <div class="panel-head">
+            <div>
+              <span class="panel-title">Estado SMART de Discos Físicos (NVMe / SSD / HDD)</span>
+              <div class="panel-hint" id="smartAdminHint">Verificando contadores de confiabilidad de Windows...</div>
+            </div>
+            <span class="mono" style="font-size:12px;color:#10B981" id="smartDiskCount">0 discos</span>
+          </div>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Disco Físico</th>
+                  <th>Tipo / Bus</th>
+                  <th>Capacidad</th>
+                  <th>Salud SMART</th>
+                  <th>Temp.</th>
+                  <th>Desgaste</th>
+                  <th>Horas</th>
+                  <th>Errores</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="smartDisksBody">
+                <tr><td colspan="9" class="empty-cell">Escaneando discos físicos...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Basic System Summary Grid (hidden/reused cleanly if needed) -->
+        <div class="system-grid" id="systemGrid" style="margin-top:14px;"></div>
+      </section>
+
+      <!-- VIEW: WINDOWS 11 STYLER / PERSONALIZATION -->
+      <section class="view" id="view-styler">
+        <div class="view-header">
+          <div>
+            <h1>Personalización Windows 11 (SOSPC Styler)</h1>
+            <p class="subtitle">Cambia temas completos en 1 clic (colores, barra, fondo HD e iconos clásicos) con respaldo automático del original.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btnOpenCreateTheme">+ Crear Nuevo Tema</button>
+            <button class="btn btn-secondary" id="btnStylerPickWallpaper">Fondo Propio...</button>
+            <button class="btn btn-danger-outline" id="btnStylerRestore" disabled title="Restaura la configuración original guardada antes del primer cambio">↩ Restaurar Original</button>
+          </div>
+        </div>
+
+        <!-- Theme Presets Gallery -->
+        <div class="repair-toolbar" style="margin-bottom:10px;">
+          <div class="repair-cats" id="stylerCatTabs">
+            <button class="cat-tab active" data-tcat="all">Todos</button>
+            <button class="cat-tab" data-tcat="custom">⭐ Mis Temas</button>
+            <button class="cat-tab" data-tcat="cyber">Cyber / Tech</button>
+            <button class="cat-tab" data-tcat="gaming">Gaming / Neón</button>
+            <button class="cat-tab" data-tcat="retro">Retro / XP</button>
+            <button class="cat-tab" data-tcat="light">Minimal / Claro</button>
+            <button class="cat-tab" data-tcat="nature">Naturaleza</button>
+          </div>
+          <span class="panel-hint" id="stylerBackupStatus">Respaldo automático activo</span>
+        </div>
+        <div class="themes-grid" id="stylerThemesGrid"></div>
+
+        <!-- Fine-Tuning Controls -->
+        <div class="styler-controls-grid">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <span class="panel-title">Colores y Apariencia</span>
+            </div>
+            <div class="accent-picker-row">
+              <label class="field-label" style="margin:0;">Color de Acento Windows:</label>
+              <div class="accent-controls">
+                <input type="color" id="stylerAccentColor" value="#10B981" class="color-input" />
+                <span class="mono" id="stylerAccentHex" style="font-size:12px;color:#F8FAFC">#10B981</span>
+                <div class="swatches" id="stylerSwatches">
+                  <button class="swatch" data-color="#10B981" style="background:#10B981" title="Esmeralda SOSPC"></button>
+                  <button class="swatch" data-color="#00B8D4" style="background:#00B8D4" title="Cyber Cyan"></button>
+                  <button class="swatch" data-color="#0058E6" style="background:#0058E6" title="XP Luna Azul"></button>
+                  <button class="swatch" data-color="#8B5CF6" style="background:#8B5CF6" title="Violeta"></button>
+                  <button class="swatch" data-color="#F59E0B" style="background:#F59E0B" title="Ámbar"></button>
+                  <button class="swatch" data-color="#EF4444" style="background:#EF4444" title="Crimson"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="styler-toggles">
+              <label class="check-label"><input type="checkbox" id="stylerAppsLight" /> <span>Modo Claro en Aplicaciones (desmarcado = Oscuro)</span></label>
+              <label class="check-label"><input type="checkbox" id="stylerSystemLight" /> <span>Modo Claro en Barra de Tareas e Inicio</span></label>
+              <label class="check-label"><input type="checkbox" id="stylerColorPrevalence" /> <span>Colorear Barra de Tareas con el color de acento</span></label>
+              <label class="check-label"><input type="checkbox" id="stylerColorTitlebar" /> <span>Colorear barras de título y bordes de ventanas</span></label>
+              <label class="check-label"><input type="checkbox" id="stylerTransparency" /> <span>Efectos de transparencia (Mica / Acrylic)</span></label>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-head">
+              <span class="panel-title">Barra de Tareas, Menú Clásico e Iconos</span>
+            </div>
+
+            <div class="field-row" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label">Alineación de Barra de Tareas</label>
+                <select id="stylerTaskbarAlign" class="select-input" style="width:100%;margin-top:4px;">
+                  <option value="1">Centro (Windows 11)</option>
+                  <option value="0">Izquierda (Clásico XP / Win10)</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <label class="check-label" style="width:100%;"><input type="checkbox" id="stylerShowSeconds" /> <span>Segundos en el reloj</span></label>
+              </div>
+            </div>
+
+            <div class="styler-toggles" style="margin-bottom:10px;">
+              <label class="check-label"><input type="checkbox" id="stylerClassicMenu" /> <span>Menú contextual clásico (quita "Mostrar más opciones" en Win11)</span></label>
+            </div>
+
+            <div class="panel-hint" style="margin-bottom:6px;">Iconos clásicos visibles en el Escritorio:</div>
+            <div class="icons-check-grid">
+              <label class="check-label"><input type="checkbox" id="stylerIconPC" /> <span>Este equipo</span></label>
+              <label class="check-label"><input type="checkbox" id="stylerIconUser" /> <span>Usuario</span></label>
+              <label class="check-label"><input type="checkbox" id="stylerIconNet" /> <span>Red</span></label>
+              <label class="check-label"><input type="checkbox" id="stylerIconCP" /> <span>Panel de control</span></label>
+            </div>
+
+            <div class="styler-apply-bar">
+              <button class="btn btn-primary" id="btnStylerApply">Aplicar Ajustes</button>
+              <button class="btn btn-cyan" id="btnStylerApplyRestart" title="Reinicia explorer.exe para reflejar el menú clásico e iconos al instante">Aplicar y Reiniciar Explorer</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: WINDOWS REPAIR CENTER (SPLIT-SCREEN: TOOLS LEFT + PROGRESS & CONSOLE RIGHT) -->
+      <section class="view" id="view-repair">
+        <div class="view-header" style="margin-bottom:12px;">
+          <div>
+            <h1>Centro de Reparación de Windows</h1>
+            <p class="subtitle">Herramientas técnicas a la izquierda • Progreso visual y consola real de Windows siempre visibles a la derecha.</p>
+          </div>
+          <div class="header-actions">
+            <span class="repair-admin-badge" id="repairAdminBadge">Verificando permisos...</span>
+            <button class="btn btn-cyan btn-sm hidden" id="btnRelaunchAdmin">🛡️ Relanzar como Admin</button>
+          </div>
+        </div>
+
+        <div class="firewall-warn hidden" id="repairPendingRebootBanner" style="margin-bottom:10px;">
+          <span>⚠️ <strong>Reinicio pendiente detectado:</strong> Windows tiene una actualización o reparación esperando reinicio. Comandos como <code>SFC /SCANNOW</code> no se ejecutarán hasta reiniciar.</span>
+          <div style="display:flex;gap:8px;flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm" id="btnOpenWinUpdate">Windows Update</button>
+            <button class="btn btn-primary btn-sm" id="btnRebootFromBanner">🔄 Reiniciar Windows</button>
+          </div>
+        </div>
+
+        <div class="repair-split-layout">
+          <!-- LEFT: Category filters + Compact Tools List -->
+          <div class="repair-left-col">
+            <div class="repair-toolbar" style="margin-bottom:10px;">
+              <div class="repair-cats" id="repairCatTabs">
+                <button class="cat-tab active" data-rcat="all">Todas</button>
+                <button class="cat-tab" data-rcat="system">SFC / DISM</button>
+                <button class="cat-tab" data-rcat="disk">CHKDSK</button>
+                <button class="cat-tab" data-rcat="network">Red</button>
+                <button class="cat-tab" data-rcat="maintenance">Update</button>
+              </div>
+              <div class="repair-drive-box">
+                <label for="repairDriveSelect">Disco:</label>
+                <select id="repairDriveSelect" class="select-input compact mono">
+                  <option value="C:">C:</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="repair-cards-list" id="repairCardsGrid"></div>
+          </div>
+
+          <!-- RIGHT: Visual Progress Card + Always-Visible Live Console -->
+          <div class="repair-right-col">
+            <div class="repair-visual-card" id="repairVisualCard">
+              <div class="rv-top">
+                <div class="rv-left">
+                  <div class="rv-icon" id="rvIcon"><span style="color:#00E5FF">⚡</span></div>
+                  <div>
+                    <div class="rv-title" id="rvTitle">Listo para mantenimiento</div>
+                    <div class="rv-cmd mono" id="rvCmd">Selecciona una herramienta a la izquierda</div>
+                  </div>
+                </div>
+                <div class="rv-right">
+                  <span class="rv-pct mono" id="rvPct">0%</span>
+                  <span class="rv-timer mono" id="rvTimer">00:00</span>
+                </div>
+              </div>
+              <div class="rv-track">
+                <div class="rv-fill" id="rvFill"></div>
+              </div>
+              <div class="rv-bottom">
+                <span class="rv-phase" id="rvPhase">Progreso visual para el cliente + salida real en consola abajo.</span>
+                <div class="rv-actions">
+                  <button class="btn btn-primary btn-sm hidden" id="rvRebootBtn">🔄 Reiniciar Windows</button>
+                  <button class="btn btn-secondary btn-sm hidden" id="rvWinUpdateBtn">Windows Update</button>
+                  <button class="btn btn-cyan btn-sm hidden" id="rvRunDismBtn">▶ Ejecutar DISM RestoreHealth</button>
+                  <button class="btn btn-cyan btn-sm hidden" id="rvRelaunchBtn">🛡️ Relanzar como Admin</button>
+                  <button class="btn btn-danger-outline btn-sm hidden" id="rvStopBtn">■ Detener</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="terminal-card repair-terminal-fill">
+              <div class="terminal-bar">
+                <div class="term-dots">
+                  <span class="tdot red"></span>
+                  <span class="tdot amber"></span>
+                  <span class="tdot green"></span>
+                  <span class="term-title mono" id="repairTermStatus">Consola SOSPC — En vivo</span>
+                </div>
+                <div class="term-actions">
+                  <button class="btn btn-danger-outline btn-sm hidden" id="btnRepairStop">■ Detener</button>
+                  <button class="btn btn-ghost btn-sm" id="btnRepairCopy">Copiar Log</button>
+                  <button class="btn btn-ghost btn-sm" id="btnRepairClear">Limpiar</button>
+                </div>
+              </div>
+              <pre class="terminal-output mono" id="repairConsole">SOSPC.cl Repair Console v2.0 — Lista para ejecutar comandos de Windows...</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: QUICK CLEANER (TEMP & CACHES ANALYZER) -->
+      <section class="view" id="view-cleaner">
+        <div class="view-header">
+          <div>
+            <h1>Limpieza Rápida de Temporales y Cachés</h1>
+            <p class="subtitle">Detecta y libera GB acumulados en Windows, Navegadores, Apps, Docker, Antigravity, VS Code y cachés Dev sin tocar datos personales.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btnCleanerRescan">🔄 Re-escanear</button>
+            <button class="btn btn-primary" id="btnCleanerRun" disabled>🧹 Limpiar Seleccionados</button>
+          </div>
+        </div>
+
+        <div class="kpi-row kpi-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Espacio Recuperable</span>
+            <span class="kpi-value emerald" id="clnKpiTotal">Analizando...</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Seleccionado para Limpiar</span>
+            <span class="kpi-value" style="color:#00E5FF" id="clnKpiSelected">0 B</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Categorías con Datos</span>
+            <span class="kpi-value" id="clnKpiCats">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Liberado en esta Sesión</span>
+            <span class="kpi-value emerald" id="clnKpiFreed">0 B</span>
+          </div>
+        </div>
+
+        <!-- Cleaning Progress Banner -->
+        <div class="scan-banner hidden" id="cleanerProgressBanner">
+          <div class="scan-banner-top" style="margin-bottom:8px;">
+            <div class="scan-status-group">
+              <span class="spinner"></span>
+              <div>
+                <div class="scan-title" id="cleanerProgressTitle">Limpiando archivos temporales...</div>
+                <div class="scan-current-path mono" id="cleanerProgressSub">Omitiendo archivos actualmente en uso por Windows</div>
+              </div>
+            </div>
+          </div>
+          <div class="scan-progress-track" style="margin-bottom:0;">
+            <div class="scan-progress-bar indeterminate"></div>
+          </div>
+        </div>
+
+        <div class="repair-toolbar">
+          <div class="repair-cats" id="cleanerGroupTabs">
+            <button class="cat-tab active" data-cgroup="all">Todas</button>
+            <button class="cat-tab" data-cgroup="windows">Windows &amp; GPU</button>
+            <button class="cat-tab" data-cgroup="browsers">Navegadores</button>
+            <button class="cat-tab" data-cgroup="apps">Apps</button>
+            <button class="cat-tab" data-cgroup="dev">Dev / Docker / IA</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-sm" id="btnClnSelSafe">Solo Seguros</button>
+            <button class="btn btn-ghost btn-sm" id="btnClnSelAll">Todo</button>
+            <button class="btn btn-ghost btn-sm" id="btnClnSelNone">Ninguno</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:40px;">Sel.</th>
+                <th>Categoría y Ubicación</th>
+                <th style="width:120px;">Grupo</th>
+                <th style="width:110px;">Archivos</th>
+                <th style="width:120px;">Tamaño</th>
+                <th style="width:80px;">Ver</th>
+              </tr>
+            </thead>
+            <tbody id="cleanerBody">
+              <tr><td colspan="6" class="empty-cell">Analizando carpetas temporales del sistema...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW: ROADMAP MODULES -->
+      <section class="view" id="view-roadmap">
+        <div class="roadmap-card glass-panel">
+          <span class="roadmap-badge">ARQUITECTURA MODULAR SOSPC.CL</span>
+          <h1 id="roadmapTitle">Próximo Módulo</h1>
+          <p id="roadmapDesc">Este módulo está planificado dentro de la arquitectura escalable de SOSPC Toolkit.</p>
+          <ul class="roadmap-list" id="roadmapList"></ul>
+          <button class="btn btn-primary" id="btnBackToDisk">Volver al Analizador de Disco</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Safe Delete Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="deleteModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-icon-warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </div>
+        <div>
+          <h3>Enviar a la Papelera de Reciclaje</h3>
+          <p class="modal-sub">Acción reversible desde la Papelera de Windows</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-detail">
+          <span class="label">Elemento:</span>
+          <strong id="delName">-</strong>
+        </div>
+        <div class="modal-detail">
+          <span class="label">Tamaño a liberar:</span>
+          <strong class="emerald" id="delSize">0 B</strong>
+        </div>
+        <div class="modal-path mono" id="delPath"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCancelDelete">Cancelar</button>
+        <button class="btn btn-danger" id="btnConfirmDelete">Enviar a la Papelera</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Config Modal -->
+  <div class="modal-backdrop hidden" id="aiConfigModal">
+    <div class="modal-card modal-cyan">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">✦</div>
+        <div>
+          <h3>Motor de IA Gratuito</h3>
+          <p class="modal-sub">Elige el modelo para analizar procesos y aplicaciones</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">Proveedor de IA</label>
+        <select id="aiProviderSelect" class="field-input">
+          <option value="pollinations">Pollinations.ai — Gratis sin API Key (Recomendado portable)</option>
+          <option value="gemini">Google Gemini Free — Requiere API Key gratuita</option>
+          <option value="groq">Groq Free (Llama 3.3 70B) — Ultra rápido, API Key gratuita</option>
+          <option value="openrouter">OpenRouter (:free) — Modelos gratuitos con API Key</option>
+          <option value="ollama">Ollama Local — 100% offline en tu equipo</option>
+        </select>
+
+        <label class="field-label">Modelo</label>
+        <input type="text" id="aiModelInput" class="field-input mono" placeholder="openai" />
+
+        <div id="aiKeyGroup" class="hidden">
+          <label class="field-label">API Key (se guarda solo localmente)</label>
+          <input type="password" id="aiKeyInput" class="field-input mono" placeholder="Pega tu API Key gratuita aquí..." />
+        </div>
+
+        <div id="aiOllamaGroup" class="hidden">
+          <label class="field-label">URL de Ollama</label>
+          <input type="text" id="aiOllamaInput" class="field-input mono" placeholder="http://localhost:11434" />
+        </div>
+
+        <p class="ai-note" id="aiProviderNote">
+          Funciona al instante en cualquier PC de cliente con internet, sin registrar cuentas ni llaves. Si no hay conexión, usa la Base Local de SOSPC.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCloseAiConfig">Cancelar</button>
+        <button class="btn btn-primary" id="btnSaveAiConfig">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Action Confirm Modal (Kill Process / Uninstall App) -->
+  <div class="modal-backdrop hidden" id="actionModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-icon-warn">!</div>
+        <div>
+          <h3 id="actionModalTitle">Confirmar acción</h3>
+          <p class="modal-sub" id="actionModalSub">Verifica antes de continuar</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-detail">
+          <span class="label">Objetivo:</span>
+          <strong id="actionModalTarget">-</strong>
+        </div>
+        <div class="modal-path mono" id="actionModalDetail"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCancelAction">Cancelar</button>
+        <button class="btn btn-danger" id="btnConfirmAction">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Admin Password & Cloud Token Modal -->
+  <div class="modal-backdrop hidden" id="changePassModal">
+    <div class="modal-card modal-cyan">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">🔒</div>
+        <div>
+          <h3>Seguridad de Técnico y Token Web</h3>
+          <p class="modal-sub">Se guarda localmente en este PC (fuera del repositorio público)</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">Contraseña local actual (obligatoria para guardar cambios)</label>
+        <input type="password" id="currPassInput" class="field-input mono" />
+        <label class="field-label">Nueva contraseña local (opcional, deja vacío para mantenerla)</label>
+        <input type="password" id="newPassInput" class="field-input mono" placeholder="Mínimo 4 caracteres" />
+        <label class="field-label">Token privado de servidor sospc.cl (opcional — solo técnicos oficiales)</label>
+        <input type="password" id="cloudAdminTokenInput" class="field-input mono" placeholder="Deja vacío si solo usas Túnel / Red Local" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCloseChangePass">Cancelar</button>
+        <button class="btn btn-primary" id="btnSaveChangePass">Guardar Seguridad</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming Admin Invite Modal (Client Side) -->
+  <div class="modal-backdrop hidden" id="incomingInviteModal">
+    <div class="modal-card modal-cyan">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">⚡</div>
+        <div>
+          <h3>Solicitud de Soporte Remoto SOSPC.cl</h3>
+          <p class="modal-sub">Un técnico en tu red local solicita conectarse a este equipo</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-detail">
+          <span class="label">Equipo Técnico:</span>
+          <strong id="invAdminHost">-</strong>
+        </div>
+        <div class="modal-detail">
+          <span class="label">Dirección LAN:</span>
+          <strong class="mono emerald" id="invAdminAddr">-</strong>
+        </div>
+        <p class="ai-note">Al aceptar, compartirás tu pantalla y control temporal de mouse y teclado. Podrás desconectar en cualquier momento.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnRejectInvite">Rechazar</button>
+        <button class="btn btn-primary" id="btnAcceptInvite">Aceptar y Compartir Pantalla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMART Attributes Inspector Modal -->
+  <div class="modal-backdrop hidden" id="smartAttrModal">
+    <div class="modal-card modal-wide modal-cyan">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">◉</div>
+        <div>
+          <h3 id="smartModalTitle">Atributos SMART del Disco</h3>
+          <p class="modal-sub" id="smartModalSub">—</p>
+        </div>
+      </div>
+      <div id="smartModalReasons" class="smart-reasons hidden"></div>
+      <div class="table-wrap" style="max-height:52vh;overflow-y:auto;margin-bottom:14px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Atributo SMART</th>
+              <th>Actual</th>
+              <th>Peor</th>
+              <th>Umbral</th>
+              <th>Valor en Bruto</th>
+            </tr>
+          </thead>
+          <tbody id="smartModalBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btnCloseSmartModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safe Windows Reboot Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="rebootConfirmModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-icon-warn">🔄</div>
+        <div>
+          <h3>Reiniciar Windows para aplicar actualizaciones</h3>
+          <p class="modal-sub">Asegúrate de haber guardado todos los archivos abiertos del cliente</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:#E2E8F0;line-height:1.5;">
+          Al confirmar, Windows se reiniciará en <strong>5 segundos</strong> para terminar de aplicar las actualizaciones o reparaciones pendientes. Luego podrás volver a abrir <strong>SOSPC Toolkit</strong> y ejecutar <code>SFC /SCANNOW</code> normalmente.
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCancelReboot">Cancelar</button>
+        <button class="btn btn-danger" id="btnConfirmReboot">Reiniciar ahora (5s)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Custom Theme Modal -->
+  <div class="modal-backdrop hidden" id="createThemeModal">
+    <div class="modal-card modal-wide modal-cyan" style="width:620px;">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">🎨</div>
+        <div>
+          <h3>Crear Nuevo Tema para Windows 11</h3>
+          <p class="modal-sub">Diseña tu propia combinación y guárdala para aplicarla en 1 clic</p>
+        </div>
+      </div>
+
+      <!-- Live Mini Preview -->
+      <div class="theme-preview" id="ctLivePreview" style="border-radius:10px;margin-bottom:12px;height:104px;background:linear-gradient(135deg,#04070D 0%,#081D1A 58%,#10B981 100%);">
+        <div class="theme-mini-win dark" id="ctPrevWin" style="border-top:3px solid #10B981;">
+          <div id="ctPrevAccentBar" style="height:5px;width:60%;border-radius:3px;background:#10B981;"></div>
+          <div style="height:4px;width:85%;border-radius:2px;background:#475569;"></div>
+        </div>
+        <div class="theme-mini-bar center" id="ctPrevBar" style="background:#10B981CC;">
+          <span class="theme-mini-dot"></span><span class="theme-mini-dot"></span><span class="theme-mini-dot"></span>
+        </div>
+      </div>
+
+      <div class="modal-body" style="gap:10px;">
+        <div class="field-row">
+          <div>
+            <label class="field-label">Nombre del Tema</label>
+            <input type="text" id="ctName" class="field-input" placeholder="Ej: Mi Setup Gamer Rojo" maxlength="40" />
+          </div>
+          <div>
+            <label class="field-label">Estilo de Fondo HD</label>
+            <select id="ctPattern" class="select-input" style="width:100%;margin-top:4px;">
+              <option value="grid">Cyber Grid + Anillos</option>
+              <option value="aurora">Ondas Aurora</option>
+              <option value="orbs">Orbes Neón Suaves</option>
+              <option value="hills">Colinas Retro XP</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <div>
+            <label class="field-label">Color Acento</label>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+              <input type="color" id="ctAccent" value="#10B981" class="color-input" />
+              <span class="mono" id="ctAccentLbl" style="font-size:11px;">#10B981</span>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Fondo Color 1</label>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+              <input type="color" id="ctC1" value="#04070D" class="color-input" />
+              <span class="mono" id="ctC1Lbl" style="font-size:11px;">#04070D</span>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Fondo Color 2</label>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+              <input type="color" id="ctC2" value="#0B2239" class="color-input" />
+              <span class="mono" id="ctC2Lbl" style="font-size:11px;">#0B2239</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn btn-secondary btn-sm" id="btnCtPickImg">Usar imagen propia (opcional)...</button>
+          <span class="mono" id="ctImgLabel" style="font-size:11px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Fondo HD generado automáticamente</span>
+        </div>
+
+        <div class="icons-check-grid" style="margin-bottom:0;">
+          <label class="check-label"><input type="checkbox" id="ctAppsLight" /> <span>Apps en Modo Claro</span></label>
+          <label class="check-label"><input type="checkbox" id="ctSystemLight" /> <span>Barra en Modo Claro</span></label>
+          <label class="check-label"><input type="checkbox" id="ctColorBar" checked /> <span>Colorear Barra</span></label>
+          <label class="check-label"><input type="checkbox" id="ctTransparency" checked /> <span>Transparencia Mica</span></label>
+        </div>
+
+        <div class="field-row single" style="margin-bottom:0;">
+          <label class="field-label">Alineación Barra de Tareas</label>
+          <select id="ctTaskbarAlign" class="select-input" style="width:100%;margin-top:4px;">
+            <option value="1">Centro (Windows 11)</option>
+            <option value="0">Izquierda (Clásico XP / Win10)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCloseCreateTheme">Cancelar</button>
+        <button class="btn btn-cyan" id="btnSaveThemeOnly">Solo Guardar</button>
+        <button class="btn btn-primary" id="btnSaveAndApplyTheme">Guardar y Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+  <script src="remote.js"></script>
+  <script src="monitor.js"></script>
+  <script src="styler.js"></script>
+  <script src="repair.js"></script>
+  <script src="cleaner.js"></script>
+</body>
+</html>

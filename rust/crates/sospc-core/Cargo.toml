@@ -1,0 +1,16 @@
+[package]
+name = "sospc-core"
+version = "0.1.0"
+edition = "2021"
+description = "Motor nativo Rust de SOSPC.cl Toolkit (Escáner de disco multihilo + Control Win32)"
+
+[dependencies]
+rayon = "1.10"
+serde = { version = "1.0", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }

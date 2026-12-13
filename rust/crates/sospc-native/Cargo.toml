@@ -1,0 +1,10 @@
+[package]
+name = "sospc-native"
+version = "0.1.0"
+edition = "2021"
+description = "Sidecar binario nativo para SOSPC.cl Toolkit (Electron / Tauri bridge)"
+
+[dependencies]
+sospc-core = { path = "../sospc-core" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
