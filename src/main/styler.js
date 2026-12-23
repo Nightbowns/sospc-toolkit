@@ -559,6 +559,109 @@ public static class Win11Refresh {
     }, false);
   }
 
+  async getLockScreenState() {
+    const ps = `
+$ErrorActionPreference = 'SilentlyContinue'
+$pers = Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization'
+$sys  = Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System'
+$pol  = Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System'
+$cdm  = Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager'
+[PSCustomObject]@{
+  lockImage = [string]$pers.LockScreenImage
+  disableBlur = ([int]$sys.DisableAcrylicBackgroundOnLogon -eq 1)
+  hideTips = ([int]$cdm.RotatingLockScreenOverlayEnabled -eq 0)
+  noticeCaption = [string]$pol.legalnoticecaption
+  noticeText = [string]$pol.legalnoticetext
+  hideLastUser = ([int]$pol.dontdisplaylastusername -eq 1)
+} | ConvertTo-Json -Compress
+`;
+    try {
+      const out = await runPs(ps, 10000);
+      if (out) return JSON.parse(out.replace(/^\uFEFF/, '').trim());
+    } catch {}
+    return {
+      lockImage: '',
+      disableBlur: false,
+      hideTips: false,
+      noticeCaption: '',
+      noticeText: '',
+      hideLastUser: false
+    };
+  }
+
+  async applyLockScreenSettings(opts = {}) {
+    const esc = (s) => String(s || '').replace(/'/g, "''");
+    const psLines = [
+      "$ErrorActionPreference = 'SilentlyContinue'",
+      "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Force | Out-Null",
+      "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Force | Out-Null",
+      "New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Force | Out-Null"
+    ];
+
+    if (opts.resetDefault) {
+      psLines.push("Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name LockScreenImage");
+      psLines.push("Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name DisableAcrylicBackgroundOnLogon");
+      psLines.push("Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name legalnoticecaption -Value ''");
+      psLines.push("Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name legalnoticetext -Value ''");
+      psLines.push("Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name dontdisplaylastusername -Type DWord -Value 0");
+    } else {
+      if (opts.lockImage && fs.existsSync(opts.lockImage)) {
+        const ext = path.extname(opts.lockImage) || '.jpg';
+        const destDir = 'C:\\ProgramData\\SOSPC-Toolkit';
+        const destFile = `${destDir}\\lockscreen${ext}`;
+        psLines.push(`New-Item -ItemType Directory -Force -Path '${destDir}' | Out-Null`);
+        psLines.push(`Copy-Item -Force '${esc(opts.lockImage)}' '${esc(destFile)}'`);
+        psLines.push(`Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name LockScreenImage -Value '${esc(destFile)}'`);
+      } else if (opts.clearLockImage) {
+        psLines.push("Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name LockScreenImage");
+      }
+
+      if (typeof opts.disableBlur === 'boolean') {
+        psLines.push(`Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name DisableAcrylicBackgroundOnLogon -Type DWord -Value ${opts.disableBlur ? 1 : 0}`);
+      }
+      if (typeof opts.noticeCaption === 'string') {
+        psLines.push(`Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name legalnoticecaption -Value '${esc(opts.noticeCaption.slice(0, 120))}'`);
+      }
+      if (typeof opts.noticeText === 'string') {
+        psLines.push(`Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name legalnoticetext -Value '${esc(opts.noticeText.slice(0, 600))}'`);
+      }
+      if (typeof opts.hideLastUser === 'boolean') {
+        psLines.push(`Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name dontdisplaylastusername -Type DWord -Value ${opts.hideLastUser ? 1 : 0}`);
+      }
+    }
+
+    // Apply HKCU Spotlight/tips toggle directly (non-admin)
+    if (typeof opts.hideTips === 'boolean' || opts.resetDefault) {
+      const val = opts.resetDefault ? 1 : opts.hideTips ? 0 : 1;
+      const hkcuPs = [
+        "$cdm = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager'",
+        `Set-ItemProperty -Path $cdm -Name RotatingLockScreenOverlayEnabled -Type DWord -Value ${val} -ErrorAction SilentlyContinue`,
+        `Set-ItemProperty -Path $cdm -Name SubscribedContent-338387Enabled -Type DWord -Value ${val} -ErrorAction SilentlyContinue`
+      ].join('\n');
+      await runPs(hkcuPs, 8000).catch(() => {});
+    }
+
+    // Run HKLM registry update elevated (shows 1 clean UAC prompt if not already Admin)
+    const encoded = Buffer.from(psLines.join('\n'), 'utf16le').toString('base64');
+    await new Promise((resolve, reject) => {
+      const elevatePs = `Start-Process powershell.exe -ArgumentList '-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ${encoded}' -Verb RunAs -Wait -WindowStyle Hidden`;
+      execFile(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', elevatePs],
+        { windowsHide: true, timeout: 30000 },
+        (err) => {
+          if (err) {
+            reject(new Error('Se requieren permisos de Administrador (UAC) para personalizar la Pantalla de Cuentas.'));
+            return;
+          }
+          resolve();
+        }
+      );
+    });
+
+    return this.getLockScreenState();
+  }
+
   async restoreBackup() {
     if (!this.hasBackup()) {
       throw new Error('Aún no existe un respaldo original (no se han aplicado cambios todavía).');

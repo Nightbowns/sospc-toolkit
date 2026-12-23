@@ -35,7 +35,20 @@
   }
 
   let items = [];
+  let hibernationState = { enabled: false, sizeBytes: 0 };
   const selectedIds = new Set();
+
+  function renderHibernationBtn() {
+    const btn = $('btnToggleHibernation');
+    if (!btn) return;
+    if (hibernationState?.enabled) {
+      btn.textContent = `💤 Desactivar Hibernación (Libera ${formatBytes(hibernationState.sizeBytes)})`;
+      btn.className = 'btn btn-cyan btn-sm';
+    } else {
+      btn.textContent = '💤 Hibernación Apagada (Reactivar)';
+      btn.className = 'btn btn-ghost btn-sm';
+    }
+  }
   let activeGroup = 'all';
   let sessionFreedBytes = 0;
   let scanning = false;
@@ -132,6 +145,10 @@
     try {
       const res = await window.sospc.cleanerScan();
       items = res.items || [];
+      if (res.hibernation) {
+        hibernationState = res.hibernation;
+        renderHibernationBtn();
+      }
       selectedIds.clear();
       for (const it of items) {
         if (it.safeDefault && it.available && it.sizeBytes > 0) {
@@ -152,6 +169,27 @@
   }
 
   $('btnCleanerRescan').addEventListener('click', runScan);
+
+  $('btnToggleHibernation')?.addEventListener('click', async () => {
+    const btn = $('btnToggleHibernation');
+    btn.disabled = true;
+    try {
+      const next = !hibernationState?.enabled;
+      toast('Acepta el permiso de Administrador (UAC) para cambiar la Hibernación...', 'info');
+      hibernationState = await window.sospc.cleanerSetHibernation(next);
+      renderHibernationBtn();
+      toast(
+        hibernationState.enabled
+          ? 'Hibernación reactivada en Windows.'
+          : '¡Hibernación desactivada! Archivo hiberfil.sys eliminado (espacio liberado en C:).',
+        'success'
+      );
+    } catch (err) {
+      toast(err.message || 'No se pudo cambiar el estado de Hibernación.', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   $('cleanerGroupTabs').querySelectorAll('.cat-tab').forEach((btn) => {
     btn.addEventListener('click', () => {

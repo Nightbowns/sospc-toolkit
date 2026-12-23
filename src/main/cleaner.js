@@ -18,6 +18,20 @@ function existingPaths(list) {
   });
 }
 
+function getFirefoxCachePaths() {
+  const base = path.join(LOCAL, 'Mozilla', 'Firefox', 'Profiles');
+  if (!fs.existsSync(base)) return [];
+  const out = [];
+  try {
+    for (const ent of fs.readdirSync(base, { withFileTypes: true })) {
+      if (!ent.isDirectory()) continue;
+      const c2 = path.join(base, ent.name, 'cache2', 'entries');
+      if (fs.existsSync(c2)) out.push(c2);
+    }
+  } catch {}
+  return out;
+}
+
 function getCleanerTargets() {
   return [
     // ===== WINDOWS & SISTEMA =====
@@ -44,6 +58,35 @@ function getCleanerTargets() {
       desc: 'Instaladores ya descargados en SoftwareDistribution\\Download (seguro limpiar; requiere Admin).',
       safeDefault: true,
       paths: existingPaths(['C:\\Windows\\SoftwareDistribution\\Download'])
+    },
+    {
+      id: 'win-delivery-opt',
+      group: 'windows',
+      title: 'Optimización de Distribución (DeliveryOptimization)',
+      desc: 'Caché P2P de actualizaciones de Windows (suele liberar 1 a 4 GB; requiere Admin).',
+      safeDefault: true,
+      paths: existingPaths([
+        'C:\\Windows\\SoftwareDistribution\\DeliveryOptimization',
+        'C:\\Windows\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache'
+      ])
+    },
+    {
+      id: 'win-thumbcache',
+      group: 'windows',
+      title: 'Caché de Miniaturas de Windows (Thumbcache)',
+      desc: 'Miniaturas de fotos/videos del Explorador (Windows las regenera automáticamente).',
+      safeDefault: true,
+      special: 'thumbcache',
+      paths: existingPaths([path.join(LOCAL, 'Microsoft', 'Windows', 'Explorer')])
+    },
+    {
+      id: 'win-winsxs-dism',
+      group: 'windows',
+      title: 'Limpieza Profunda WinSxS (Actualizaciones Antiguas)',
+      desc: 'Ejecuta DISM /StartComponentCleanup: libera entre 2 y 10 GB en discos pequeños (requiere Admin, tarda 1–3 min).',
+      safeDefault: false,
+      special: 'winsxs',
+      paths: []
     },
     {
       id: 'win-gpu-shader',
@@ -114,6 +157,29 @@ function getCleanerTargets() {
         path.join(LOCAL, 'BraveSoftware', 'Brave-Browser', 'User Data', 'Default', 'Cache'),
         path.join(LOCAL, 'BraveSoftware', 'Brave-Browser', 'User Data', 'Default', 'Code Cache'),
         path.join(LOCAL, 'BraveSoftware', 'Brave-Browser', 'User Data', 'Default', 'GPUCache')
+      ])
+    },
+    {
+      id: 'browser-firefox',
+      group: 'browsers',
+      title: 'Caché de Mozilla Firefox',
+      desc: 'Solo caché web de perfiles Firefox (mantiene intactos marcadores, claves y sesiones).',
+      safeDefault: true,
+      paths: getFirefoxCachePaths()
+    },
+    {
+      id: 'browser-opera',
+      group: 'browsers',
+      title: 'Caché de Opera / Opera GX',
+      desc: 'Solo archivos temporales web y GPUCache de Opera / Opera GX.',
+      safeDefault: true,
+      paths: existingPaths([
+        path.join(LOCAL, 'Opera Software', 'Opera GX Stable', 'Cache'),
+        path.join(LOCAL, 'Opera Software', 'Opera GX Stable', 'Code Cache'),
+        path.join(LOCAL, 'Opera Software', 'Opera GX Stable', 'GPUCache'),
+        path.join(LOCAL, 'Opera Software', 'Opera Stable', 'Cache'),
+        path.join(LOCAL, 'Opera Software', 'Opera Stable', 'Code Cache'),
+        path.join(LOCAL, 'Opera Software', 'Opera Stable', 'GPUCache')
       ])
     },
 
@@ -300,6 +366,92 @@ function measureDockerReclaimable() {
   });
 }
 
+async function measureThumbCache(dirPath) {
+  let bytes = 0;
+  let files = 0;
+  try {
+    const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
+    for (const ent of entries) {
+      if (!ent.isFile() || !/^(thumbcache|iconcache)_.*\.db$/i.test(ent.name)) continue;
+      try {
+        const st = await fs.promises.lstat(path.join(dirPath, ent.name));
+        bytes += st.size || 0;
+        files++;
+      } catch {}
+    }
+  } catch {}
+  return { bytes, files };
+}
+
+async function cleanThumbCache(dirPath) {
+  let freedBytes = 0;
+  let deletedCount = 0;
+  let skippedCount = 0;
+  try {
+    const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
+    for (const ent of entries) {
+      if (!ent.isFile() || !/^(thumbcache|iconcache)_.*\.db$/i.test(ent.name)) continue;
+      const full = path.join(dirPath, ent.name);
+      try {
+        const st = await fs.promises.lstat(full);
+        await fs.promises.unlink(full);
+        freedBytes += st.size || 0;
+        deletedCount++;
+      } catch {
+        skippedCount++;
+      }
+    }
+  } catch {}
+  return { freedBytes, deletedCount, skippedCount };
+}
+
+function runDismWinSxSCleanup() {
+  return new Promise((resolve, reject) => {
+    execFile(
+      'dism.exe',
+      ['/Online', '/Cleanup-Image', '/StartComponentCleanup'],
+      { windowsHide: true, timeout: 600000 },
+      (err, stdout) => {
+        if (err) {
+          reject(new Error('Limpieza WinSxS requiere ejecutar SOSPC como Administrador.'));
+          return;
+        }
+        resolve({ ok: true, log: String(stdout || '').trim() });
+      }
+    );
+  });
+}
+
+function getHibernationStatus() {
+  try {
+    const hiberPath = 'C:\\hiberfil.sys';
+    if (fs.existsSync(hiberPath)) {
+      const st = fs.statSync(hiberPath);
+      return { enabled: true, sizeBytes: st.size || 0 };
+    }
+  } catch {}
+  return { enabled: false, sizeBytes: 0 };
+}
+
+function setHibernationEnabled(enabled) {
+  return new Promise((resolve, reject) => {
+    const mode = enabled ? 'on' : 'off';
+    const ps = `Start-Process powercfg.exe -ArgumentList '/h ${mode}' -Verb RunAs -Wait -WindowStyle Hidden`;
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+      { windowsHide: true, timeout: 25000 },
+      (err) => {
+        if (err) {
+          reject(new Error('Se requieren permisos de Administrador (UAC) para cambiar la Hibernación.'));
+          return;
+        }
+        resolve(getHibernationStatus());
+      }
+    );
+  });
+}
+
 async function scanTempCategories() {
   const targets = getCleanerTargets();
   const results = await Promise.all(
@@ -316,6 +468,19 @@ async function scanTempCategories() {
           fileCount: d.files,
           available: d.available,
           extraNote: d.note
+        };
+      }
+      if (t.special === 'thumbcache') {
+        const m = t.paths.length ? await measureThumbCache(t.paths[0]) : { bytes: 0, files: 0 };
+        return { ...t, sizeBytes: m.bytes, fileCount: m.files, available: t.paths.length > 0 };
+      }
+      if (t.special === 'winsxs') {
+        return {
+          ...t,
+          sizeBytes: 1,
+          fileCount: 0,
+          available: true,
+          extraNote: 'Opcional (Admin) — ejecuta DISM /StartComponentCleanup para liberar 2 a 10 GB'
         };
       }
       let sizeBytes = 0;
@@ -335,8 +500,8 @@ async function scanTempCategories() {
   );
 
   // Sort heaviest first inside each group, keep total
-  const totalBytes = results.reduce((acc, r) => acc + (r.sizeBytes || 0), 0);
-  return { totalBytes, items: results };
+  const totalBytes = results.reduce((acc, r) => acc + (r.special === 'winsxs' ? 0 : r.sizeBytes || 0), 0);
+  return { totalBytes, items: results, hibernation: getHibernationStatus() };
 }
 
 async function cleanDirectoryContents(dirPath) {
@@ -435,6 +600,25 @@ async function cleanSelectedCategories(selectedIds = [], onProgress) {
       continue;
     }
 
+    if (t.special === 'thumbcache') {
+      let itemFreed = 0;
+      for (const p of t.paths) {
+        const res = await cleanThumbCache(p);
+        itemFreed += res.freedBytes;
+        totalDeleted += res.deletedCount;
+        totalSkipped += res.skippedCount;
+      }
+      totalFreed += itemFreed;
+      details.push({ id: t.id, title: t.title, freedBytes: itemFreed });
+      continue;
+    }
+
+    if (t.special === 'winsxs') {
+      await runDismWinSxSCleanup();
+      details.push({ id: t.id, title: t.title, freedBytes: 0 });
+      continue;
+    }
+
     let itemFreed = 0;
     for (const p of t.paths) {
       const res = await cleanDirectoryContents(p);
@@ -456,5 +640,7 @@ async function cleanSelectedCategories(selectedIds = [], onProgress) {
 
 module.exports = {
   scanTempCategories,
-  cleanSelectedCategories
+  cleanSelectedCategories,
+  getHibernationStatus,
+  setHibernationEnabled
 };

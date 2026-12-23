@@ -170,7 +170,7 @@
           <span>↻</span>
           <span id="sidebarUpdateLabel">Buscar actualización</span>
         </button>
-        <div class="version-line" id="sidebarVersionLine">v3.3.0-beta • sospc.cl</div>
+        <div class="version-line" id="sidebarVersionLine">v3.4.0-beta • sospc.cl</div>
       </div>
     </aside>
 
@@ -1218,6 +1218,47 @@
             </div>
           </div>
         </div>
+
+        <!-- Lock Screen & User Accounts Boot Screen Customization -->
+        <div class="glass-panel" style="margin-top:14px;border-color:rgba(0,229,255,0.28);">
+          <div class="panel-head">
+            <div>
+              <span class="panel-title">🔐 Pantalla de Inicio de Sesión y Cuentas de Usuario (Lock Screen)</span>
+              <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">Personaliza el fondo donde aparecen las cuentas de Windows, quita anuncios/blur y agrega un mensaje corporativo o familiar (100% oficial y reversible).</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnLockScreenReset">Restaurar Original</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div>
+                <label class="field-label">Imagen de Fondo Fija en Pantalla de Cuentas</label>
+                <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
+                  <button class="btn btn-secondary btn-sm" id="btnPickLockImage">🖼️ Elegir Imagen...</button>
+                  <button class="btn btn-ghost btn-sm" id="btnClearLockImage" title="Quitar imagen fija">Quitar</button>
+                  <span class="mono" id="lockImagePathLbl" style="font-size:11px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Por defecto de Windows</span>
+                </div>
+              </div>
+              <label class="check-label"><input type="checkbox" id="lockHideTips" /> <span>🔕 Quitar noticias, anuncios y consejos de Windows Spotlight</span></label>
+              <label class="check-label"><input type="checkbox" id="lockDisableBlur" /> <span>✨ Quitar desenfoque (blur) detrás de las cuentas (fondo nítido)</span></label>
+              <label class="check-label"><input type="checkbox" id="lockHideLastUser" /> <span>👤 Ocultar último usuario (obliga a escribir usuario y clave)</span></label>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div>
+                <label class="field-label">Título de Aviso al Iniciar Sesión (opcional)</label>
+                <input type="text" id="lockNoticeCaption" class="field-input" placeholder="Ej: Equipo Administrado por SOSPC.cl" />
+              </div>
+              <div>
+                <label class="field-label">Mensaje Personalizado antes de las Cuentas (deja vacío para desactivar)</label>
+                <input type="text" id="lockNoticeText" class="field-input" placeholder="Ej: Recuerda guardar tus tareas. Horario de uso hasta las 22:30." />
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+                <button class="btn btn-primary" id="btnApplyLockScreen">💾 Aplicar en Pantalla de Cuentas (UAC)</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- VIEW: WINDOWS REPAIR CENTER (SPLIT-SCREEN: TOOLS LEFT + PROGRESS & CONSOLE RIGHT) -->
@@ -1322,6 +1363,7 @@
             <p class="subtitle">Detecta y libera GB acumulados en Windows, Navegadores, Apps, Docker, Antigravity, VS Code y cachés Dev sin tocar datos personales.</p>
           </div>
           <div class="header-actions">
+            <button class="btn btn-cyan btn-sm" id="btnToggleHibernation" title="Desactivar Hibernación elimina C:\hiberfil.sys y libera entre 2 y 6 GB en discos pequeños">💤 Hibernación...</button>
             <button class="btn btn-secondary" id="btnCleanerRescan">🔄 Re-escanear</button>
             <button class="btn btn-primary" id="btnCleanerRun" disabled>🧹 Limpiar Seleccionados</button>
           </div>

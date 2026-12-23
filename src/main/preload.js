@@ -24,6 +24,8 @@ contextBridge.exposeInMainWorld('sospc', {
   stylerApplySettings: (settings, restartExplorer = false) =>
     ipcRenderer.invoke('styler:applySettings', { settings, restartExplorer }),
   stylerRestoreBackup: () => ipcRenderer.invoke('styler:restoreBackup'),
+  stylerGetLockScreen: () => ipcRenderer.invoke('styler:getLockScreen'),
+  stylerApplyLockScreen: (opts) => ipcRenderer.invoke('styler:applyLockScreen', opts),
   stylerPickWallpaper: () => ipcRenderer.invoke('styler:pickWallpaper'),
 
   // Windows Repair Center
@@ -34,9 +36,11 @@ contextBridge.exposeInMainWorld('sospc', {
   repairRestartWindows: () => ipcRenderer.invoke('repair:restartWindows'),
   relaunchAsAdmin: () => ipcRenderer.invoke('app:relaunchAdmin'),
 
-  // Quick Cleaner (Temp & Caches)
+  // Quick Cleaner (Temp & Caches + Hibernation)
   cleanerScan: () => ipcRenderer.invoke('cleaner:scan'),
   cleanerClean: (selectedIds) => ipcRenderer.invoke('cleaner:clean', selectedIds),
+  cleanerGetHibernation: () => ipcRenderer.invoke('cleaner:getHibernation'),
+  cleanerSetHibernation: (enabled) => ipcRenderer.invoke('cleaner:setHibernation', enabled),
   onCleanerProgress: (cb) => {
     const h = (_, prog) => cb(prog);
     ipcRenderer.on('cleaner:progress', h);

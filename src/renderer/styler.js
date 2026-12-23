@@ -23,6 +23,22 @@
   let allPresets = [];
   let activeCategory = 'all';
   let customImgPath = '';
+  let pickedLockImagePath = '';
+  let clearLockImageFlag = false;
+
+  function hydrateLockScreenControls(ls) {
+    if (!ls) return;
+    pickedLockImagePath = '';
+    clearLockImageFlag = false;
+    if ($('lockImagePathLbl')) {
+      $('lockImagePathLbl').textContent = ls.lockImage || 'Por defecto de Windows';
+    }
+    if ($('lockHideTips')) $('lockHideTips').checked = Boolean(ls.hideTips);
+    if ($('lockDisableBlur')) $('lockDisableBlur').checked = Boolean(ls.disableBlur);
+    if ($('lockHideLastUser')) $('lockHideLastUser').checked = Boolean(ls.hideLastUser);
+    if ($('lockNoticeCaption')) $('lockNoticeCaption').value = ls.noticeCaption || '';
+    if ($('lockNoticeText')) $('lockNoticeText').value = ls.noticeText || '';
+  }
 
   function hydrateControls(state) {
     if (!state) return;
@@ -53,13 +69,15 @@
 
   async function loadStylerView() {
     try {
-      const [presets, state] = await Promise.all([
+      const [presets, state, lockState] = await Promise.all([
         window.sospc.stylerGetPresets(),
-        window.sospc.stylerGetState()
+        window.sospc.stylerGetState(),
+        window.sospc.stylerGetLockScreen().catch(() => null)
       ]);
       allPresets = presets || [];
       renderPresets();
       hydrateControls(state);
+      hydrateLockScreenControls(lockState);
     } catch {
       toast('No se pudo leer la configuración actual de Windows.', 'error');
     }
@@ -304,6 +322,56 @@
       toast('Fondo de pantalla actualizado.', 'success');
     } catch (err) {
       toast(err.message || 'No se pudo cambiar el fondo.', 'error');
+    }
+  });
+
+  // Lock Screen & User Accounts Customization
+  $('btnPickLockImage')?.addEventListener('click', async () => {
+    const file = await window.sospc.stylerPickWallpaper();
+    if (file) {
+      pickedLockImagePath = file;
+      clearLockImageFlag = false;
+      $('lockImagePathLbl').textContent = file;
+    }
+  });
+
+  $('btnClearLockImage')?.addEventListener('click', () => {
+    pickedLockImagePath = '';
+    clearLockImageFlag = true;
+    $('lockImagePathLbl').textContent = 'Se restaurará el fondo por defecto de Windows';
+  });
+
+  $('btnApplyLockScreen')?.addEventListener('click', async () => {
+    const btn = $('btnApplyLockScreen');
+    btn.disabled = true;
+    try {
+      toast('Acepta el permiso de Administrador (UAC) para aplicar cambios en la Pantalla de Cuentas...', 'info');
+      const ls = await window.sospc.stylerApplyLockScreen({
+        lockImage: pickedLockImagePath || undefined,
+        clearLockImage: clearLockImageFlag,
+        hideTips: $('lockHideTips').checked,
+        disableBlur: $('lockDisableBlur').checked,
+        hideLastUser: $('lockHideLastUser').checked,
+        noticeCaption: $('lockNoticeCaption').value,
+        noticeText: $('lockNoticeText').value
+      });
+      hydrateLockScreenControls(ls);
+      toast('¡Pantalla de Inicio de Sesión / Cuentas personalizada! Prueba presionando Win + L.', 'success');
+    } catch (err) {
+      toast(err.message || 'No se pudo personalizar la Pantalla de Cuentas.', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('btnLockScreenReset')?.addEventListener('click', async () => {
+    try {
+      toast('Restaurando Pantalla de Cuentas original (acepta UAC)...', 'info');
+      const ls = await window.sospc.stylerApplyLockScreen({ resetDefault: true });
+      hydrateLockScreenControls(ls);
+      toast('Pantalla de Cuentas restaurada a los valores originales de Windows.', 'success');
+    } catch (err) {
+      toast(err.message || 'No se pudo restaurar.', 'error');
     }
   });
 

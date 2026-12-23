@@ -25,7 +25,7 @@ const { RemoteInputInjector } = require('./remote-input');
 const { getLiveTelemetry, getSmartDisksAndSensors, getDeepSmartReport } = require('./monitor');
 const { Win11Styler } = require('./styler');
 const { RepairRunner, checkIsAdmin, checkPendingReboot, restartWindowsNow } = require('./repair');
-const { scanTempCategories, cleanSelectedCategories } = require('./cleaner');
+const { scanTempCategories, cleanSelectedCategories, getHibernationStatus, setHibernationEnabled } = require('./cleaner');
 const { CloudChatClient } = require('./cloud-chat');
 const { AccountClient } = require('./account-client');
 const { AppUpdater } = require('./updater');
@@ -343,6 +343,8 @@ function createWindow() {
       e.preventDefault();
       ensureSystemTray();
       mainWindow.hide();
+      // Trim Chromium cache on low-RAM Celeron PCs whenever minimized to Tray
+      mainWindow.webContents.session.clearCache().catch(() => {});
     }
   });
 
@@ -1278,6 +1280,8 @@ ipcMain.handle('styler:applySettings', async (_, { settings, restartExplorer }) 
   winStyler.applySettings(settings, Boolean(restartExplorer))
 );
 ipcMain.handle('styler:restoreBackup', async () => winStyler.restoreBackup());
+ipcMain.handle('styler:getLockScreen', async () => winStyler.getLockScreenState());
+ipcMain.handle('styler:applyLockScreen', async (_, opts) => winStyler.applyLockScreenSettings(opts || {}));
 ipcMain.handle('styler:pickWallpaper', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
     title: 'Elegir fondo de pantalla — SOSPC Styler',
@@ -1310,6 +1314,8 @@ ipcMain.handle('repair:restartWindows', async () => restartWindowsNow());
 
 // Quick Cleaner (Temp & Cache Analyzer)
 ipcMain.handle('cleaner:scan', async () => scanTempCategories());
+ipcMain.handle('cleaner:getHibernation', async () => getHibernationStatus());
+ipcMain.handle('cleaner:setHibernation', async (_, enabled) => setHibernationEnabled(Boolean(enabled)));
 ipcMain.handle('cleaner:clean', async (_, selectedIds) =>
   cleanSelectedCategories(selectedIds, (prog) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
