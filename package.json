@@ -1,7 +1,7 @@
 {
   "name": "sospc-toolkit",
-  "version": "2.9.0-beta",
-  "description": "SOSPC.cl Toolkit — Suite técnica portable de diagnóstico, mantenimiento y asistencia remota para Windows (Electron + Rust)",
+  "version": "3.3.0-beta",
+  "description": "SOSPC.cl Toolkit — Suite técnica y asistencia remota para Windows (Electron + Rust)",
   "author": "SOSPC.cl",
   "license": "MIT",
   "homepage": "https://sospc.cl",
@@ -12,9 +12,13 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
+    "start:client": "powershell -NoProfile -Command \"$env:SOSPC_EDITION='client'; npx electron .\"",
     "build:rust": "cargo build --release --manifest-path rust/Cargo.toml && powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path assets/bin | Out-Null; Copy-Item -Force rust/target/release/sospc-native.exe assets/bin/sospc-native.exe\"",
-    "build:portable": "electron-builder --win portable",
-    "build:installer": "electron-builder --win nsis"
+    "build:client": "node scripts/build-edition.js client",
+    "build:master": "node scripts/build-edition.js master",
+    "build:portable": "node scripts/build-edition.js master",
+    "build:installer": "node scripts/build-edition.js installer",
+    "build:all": "node scripts/build-edition.js all"
   },
   "build": {
     "appId": "cl.sospc.toolkit",
@@ -41,11 +45,18 @@
           ]
         }
       ],
-      "icon": "assets/icon.png",
-      "artifactName": "SOSPC-Toolkit-Portable-${version}.exe"
+      "icon": "assets/icon.png"
     },
     "portable": {
-      "artifactName": "SOSPC-Toolkit-Portable-${version}.exe"
+      "artifactName": "SOSPC-Master-Portable-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "SOSPC-Master-Setup-${version}.exe"
     }
   },
   "devDependencies": {

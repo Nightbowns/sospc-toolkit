@@ -1,19 +1,22 @@
-# 🛠️ SOSPC.cl Toolkit Portable (`v2.9.0-beta`)
+# 🛠️ SOSPC.cl Toolkit (`v3.3.0-beta`)
 
-> **Suite técnica portable de diagnóstico, mantenimiento preventivo y asistencia remota para Windows 10 y Windows 11 (x64)** — desarrollada en Chile por **[SOSPC.cl](https://sospc.cl)** con arquitectura híbrida **Electron + Motor Nativo en Rust 🦀**.
+> **Suite técnica y asistencia remota para Windows 10 y Windows 11 (x64)** — desarrollada en Chile por **[SOSPC.cl](https://sospc.cl)** con arquitectura híbrida **Electron + Motor Nativo en Rust 🦀**.
 
-[![Versión](https://img.shields.io/badge/Versión-2.9.0--beta-10B981?style=for-the-badge)](https://sospc.cl)
+[![Versión](https://img.shields.io/badge/Versión-3.3.0--beta-10B981?style=for-the-badge)](https://sospc.cl)
 [![Plataforma](https://img.shields.io/badge/Windows-10%20%7C%2011%20(64--bit)-00E5FF?style=for-the-badge&logo=windows)](https://sospc.cl)
 [![Motor Nativo](https://img.shields.io/badge/Motor%20Nativo-Rust%201.100-F97316?style=for-the-badge&logo=rust)](./rust)
 [![Licencia](https://img.shields.io/badge/Licencia-MIT%20Open%20Source-3B82F6?style=for-the-badge)](./LICENSE)
 
 ---
 
-## ✨ ¿Qué es SOSPC Toolkit?
+## ✨ Arquitectura Dual (Un solo código base → 2 ediciones claras + Modo Taller Remoto + Actualizador 1-Clic)
 
-**SOSPC Toolkit** nació como nuestra herramienta interna de taller y soporte remoto para diagnosticar equipos Windows de forma rápida, limpia y explicada en **español claro** (sin programas invasivos ni publicidad).
+A partir de `v3.3.0-beta`, el proyecto compila **dos ediciones independientes** desde el mismo código fuente, con **Modo Taller desbloqueable por el técnico durante la sesión remota**, **Gestor de Inicio de Windows + IA**, interfaz adaptable a monitores **1024×768** y **actualizador automático en 1 clic**:
 
-En esta **edición Beta Pública (`v2.9.0-beta`)** publicamos **únicamente el código fuente completo de la aplicación de escritorio** para que cualquier usuario, cliente o ingeniero pueda auditar exactamente cómo funciona por dentro antes de ejecutarla en su equipo.
+| Edición | Ejecutable | Pensada para | Qué incluye |
+| :--- | :--- | :--- | :--- |
+| 🟢 **SOSPC Asistencia** *(Pública)* | `SOSPC-Asistencia-Portable-3.3.0-beta.exe` | **Clientes** que descargan desde `sospc.cl` | Abre directo en **Soporte Remoto en 3 pasos**, **Diagnóstico Rápido 1-Clic**, **Mi Historial SOSPC** *(login opcional)* y **Actualización 1-Clic**. Sus herramientas de taller (Disco Rust, Procesos, Apps, Inicio Windows, SMART, Reparación, Limpieza) permanecen ocultas hasta que tu técnico las active durante el soporte (y se vuelven a ocultar al desconectar). |
+| 🛡️ **SOSPC Master** *(Técnica / Red Local)* | `SOSPC-Master-Setup-3.3.0-beta.exe` / `SOSPC-Master-Portable-3.3.0-beta.exe` | **Técnicos y administración de equipos propios** | Suite completa (Instalador `Setup.exe` en `Program Files` o Portable para pendrive): todas las herramientas de taller + **Inicio de Windows + IA**, Soporte Remoto LAN estilo AnyDesk + Sala Internet + Túnel + botón **🧰 Modo Taller allá**, Control Parental y **Clientes e Informes**. |
 
 ---
 
@@ -24,8 +27,8 @@ Escanea cientos de miles de archivos en fracciones de segundo usando hilos nativ
 
 ![Analizador de Disco en Rust](./docs/screenshots/01-analizador-disco-rust.png)
 
-### 2. Asistencia Remota SOSPC.cl (Modo Cliente y Centro de Control Técnico)
-Permite recibir asistencia remota bajo autorización explícita mediante **Código de 6 números** o **Código Directo por Internet**, con video fluido HD, chat integrado, envío de archivos a `Descargas\SOSPC-Soporte`, cambio entre múltiples monitores e inyección nativa Win32 `SendInput` en Rust (sin scripts de PowerShell).
+### 2. Asistencia Remota SOSPC.cl (Cliente Guiado, Red LAN y Centro Técnico Internet)
+Permite recibir asistencia remota bajo autorización explícita mediante **Código de 6 números** o **Código Directo por Internet**, con video fluido WebRTC HD, chat integrado, envío de archivos a `Descargas\SOSPC-Soporte`, cambio entre múltiples monitores e inyección nativa Win32 `SendInput` en Rust (sin scripts de PowerShell).
 
 | Vista Usuario (Cliente) | Vista Técnico (Modo Admin Local) |
 | :---: | :---: |
@@ -45,40 +48,38 @@ Ejecución guiada en tiempo real de herramientas oficiales de Microsoft (`SFC /s
 
 ---
 
-## ✅ Qué HACE vs. ❌ Qué NO HACE (Compromiso de Transparencia)
+## ✅ Qué HACE vs. ❌ Qué NO HACE (`SOSPC Asistencia` Pública)
 
-| ✅ Qué SÍ hace la aplicación | ❌ Qué NO hace (Garantía de Seguridad) |
+| ✅ Qué SÍ hace la edición Cliente | ❌ Qué NO hace (Garantía de Seguridad) |
 | :--- | :--- |
-| **Funciona 100% Portable:** doble clic y listo, sin ensuciar el registro con instaladores. | **NO instala servicios ocultos** ni queda corriendo en segundo plano cuando cierras la ventana. |
-| **Escanea tu disco localmente en Rust** a máxima velocidad para mostrarte qué ocupa espacio. | **NO sube tus archivos ni tus rutas personales a ningún servidor** (el análisis ocurre 100% en tu PC). |
-| **Protege tus datos antes de limpiar:** bloquea carpetas críticas de Windows y usa la Papelera de Reciclaje. | **NO borra `C:\Windows`, `Program Files` ni tus documentos personales** por accidente. |
-| **Comparte pantalla solo cuando tú lo autorizas** marcando la casilla y compartiendo tu código temporal. | **NO permite acceso remoto desatendido ni oculto:** siempre ves el banner activo y el botón rojo **DESCONECTAR AHORA**. |
-| **Repara Windows con comandos legítimos de Microsoft** (`SFC`, `DISM`, `netsh`, `ipconfig`). | **NO contiene activadores piratas, cracks, telemetría publicitaria ni adware.** |
+| **Funciona 100% Portable:** doble clic y listo, sin ensuciar Windows con instaladores. | **NO instala servicios ocultos** ni queda corriendo al cerrar la ventana. |
+| **Comparte pantalla solo cuando tú lo autorizas** marcando la casilla y dictando tu código de 6 números. | **NO permite acceso sin permiso:** ves el banner activo y el botón rojo **DESCONECTAR AHORA**. |
+| **Diagnóstico Rápido local:** revisa espacio, temperatura SMART, RAM y temporales en tu propio PC. | **NO sube tus archivos personales ni fotos** a ningún servidor externo. |
+| **Historial SOSPC opcional:** si eres cliente puedes iniciar sesión para ver fechas de mantención e informes. | **NO exige crear cuenta ni registrarse** para pedir soporte urgente. |
+| **Limpieza segura:** solo borra temporales estándar de Windows/navegadores. | **NO contiene activadores piratas, cracks, telemetría publicitaria ni adware.** |
 
 ---
 
-## 🛡️ Aviso Importante de Fase Beta (Windows SmartScreen) y Huella `SHA-256`
+## 🛡️ Aviso de Fase Beta (Windows SmartScreen) y Huellas `SHA-256` (`v3.3.0-beta`)
 
-Al tratarse de una **Beta gratuita y de código abierto** que aún no utiliza un certificado comercial EV de Microsoft, la primera vez que abras el `.exe` descargado es normal que Windows muestre una ventana azul preventiva (**Windows SmartScreen**):
+Al tratarse de una **Beta gratuita y de código abierto** sin certificado comercial EV de Microsoft, la primera vez que abras el `.exe` descargado es normal que Windows muestre **Windows SmartScreen**:
 
 1. Haz clic en **«Más información»** (*More info*).
-2. Verifica que el archivo provenga de **`sospc.cl`** o de la sección oficial **[Releases](https://github.com/Nightbowns/sospc-toolkit/releases)** de este repositorio y presiona **«Ejecutar de todas formas»** (*Run anyway*).
-
-### Verificación criptográfica del ejecutable (`v2.9.0-beta`)
-Puedes comprobar en PowerShell que tu archivo `.exe` no ha sido alterado con:
+2. Verifica la huella `SHA-256` abajo con PowerShell y presiona **«Ejecutar de todas formas»** (*Run anyway*).
 
 ```powershell
-Get-FileHash .\SOSPC-Toolkit-Portable-2.9.0-beta.exe -Algorithm SHA256
+Get-FileHash .\SOSPC-Asistencia-Portable-3.3.0-beta.exe -Algorithm SHA256
 ```
 
-- **Archivo:** `SOSPC-Toolkit-Portable-2.9.0-beta.exe` (~75,2 MB — Portable x64)
-- **SHA-256:** `8850EAAD2431002565D71FC93BAEA559057D386F135029388D0F5847AD3A4AFC`
+| Archivo (`v3.3.0-beta`) | Tamaño | Huella `SHA-256` |
+| :--- | :---: | :--- |
+| `SOSPC-Asistencia-Portable-3.3.0-beta.exe` *(Pública Clientes)* | `75.3 MB` | `4B85C5993DC654B71DB9B378EB1DE339C9544E46F0C21865D9185433EB48C72C` |
+| `SOSPC-Master-Portable-3.3.0-beta.exe` *(Suite Técnica Portable)* | `75.3 MB` | `8F20D303365D759D1BA0689EEF2EF72FB7EC7E55CBB519B1042CF57E229FEC1B` |
+| `SOSPC-Master-Setup-3.3.0-beta.exe` *(Instalador Windows Master)* | `82.6 MB` | `A3D0A12EDBD6843F23E44185059AC2197040365659041395D9977A0A84670BAD` |
 
 ---
 
 ## 🦀 Arquitectura del Proyecto y Compilación desde Código Fuente
-
-El proyecto combina una interfaz rápida en HTML/CSS/JS sobre Electron con un núcleo nativo compilado en **Rust** (`rust/crates/sospc-core` y `rust/crates/sospc-native`):
 
 ```text
 sospc-toolkit/
@@ -86,18 +87,17 @@ sospc-toolkit/
 ├── docs/screenshots/       # Capturas reales de los módulos de la suite
 ├── rust/                   # Workspace Cargo en Rust (LTO + Strip, 0 DLLs externas)
 │   └── crates/
-│       ├── sospc-core/     # Escáner de disco paralelo (Rayon) + Inyector Win32 SendInput DPI-aware
+│       ├── sospc-core/     # Escáner de disco paralelo (Rayon), Escáner LAN /24 y Win32 SendInput
 │       └── sospc-native/   # Binario nativo ligero (~615 KB) comunicado por NDJSON
+├── scripts/
+│   └── build-edition.js    # Empaquetador dual (Asistencia Cliente, Master Portable y Setup NSIS)
 ├── src/
-│   ├── main/               # Proceso principal Electron, puentes IPC seguros y telemetría
-│   └── renderer/           # Interfaz gráfica (Temas Noche / Atardecer / Día)
+│   ├── main/               # Proceso principal Electron, puentes IPC seguros, agente LAN y portal
+│   └── renderer/           # Interfaz gráfica (Temas Noche / Atardecer / Día / Auto)
 └── package.json
 ```
 
-### Requisitos para compilar tú mismo
-- **Windows 10 / 11 (x64)**
-- **Node.js 20+** y `npm`
-- **Rust Toolchain (`cargo` / `rustc`)**
+### Comandos de desarrollo y compilación
 
 ```powershell
 # 1. Instalar dependencias JS
@@ -106,11 +106,15 @@ npm install
 # 2. Compilar el motor nativo en Rust (genera assets/bin/sospc-native.exe)
 npm run build:rust
 
-# 3. Ejecutar en modo desarrollo
+# 3. Ejecutar en desarrollo (Master o Cliente)
 npm start
+npm run start:client
 
-# 4. Generar el ejecutable portable único en dist/
-npm run build:portable
+# 4. Compilar ejecutables en dist/
+npm run build:client      # SOSPC-Asistencia-Portable-3.3.0-beta.exe (Pública)
+npm run build:master      # SOSPC-Master-Portable-3.3.0-beta.exe (Técnico Portable)
+npm run build:installer   # SOSPC-Master-Setup-3.3.0-beta.exe (Instalador Windows Master)
+npm run build:all         # Compila las 3 versiones de una sola vez
 ```
 
 ---

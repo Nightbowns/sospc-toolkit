@@ -116,7 +116,35 @@ function createDiskScanner(rootPath) {
   return createJsFallbackWorker(rootPath);
 }
 
+function runRustLanScan(localIp) {
+  return new Promise((resolve, reject) => {
+    const binPath = resolveNativeBinary();
+    if (!binPath) {
+      reject(new Error('Binario nativo sospc-native.exe no disponible.'));
+      return;
+    }
+    const { execFile } = require('child_process');
+    execFile(
+      binPath,
+      ['lan-scan', String(localIp || '').trim()],
+      { windowsHide: true, timeout: 20000, maxBuffer: 4 * 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (err) {
+          reject(new Error((stderr || err.message || 'Error al escanear la red LAN').trim()));
+          return;
+        }
+        try {
+          resolve(JSON.parse(stdout));
+        } catch (parseErr) {
+          reject(new Error('Respuesta inválida del escáner LAN en Rust.'));
+        }
+      }
+    );
+  });
+}
+
 module.exports = {
   resolveNativeBinary,
-  createDiskScanner
+  createDiskScanner,
+  runRustLanScan
 };

@@ -1,24 +1,57 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, desktopCapturer, screen, globalShortcut, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, desktopCapturer, screen, globalShortcut, clipboard, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
-const { createDiskScanner } = require('./native-bin');
+const { createDiskScanner, runRustLanScan } = require('./native-bin');
 const { getWindowsDrives, getSystemSummary } = require('./drives');
 const { getRunningProcesses, killProcess } = require('./processes');
 const { getInstalledApps, launchUninstaller } = require('./apps');
+const { getStartupItems, toggleStartupItem } = require('./startup');
 const { AIAnalyzer } = require('./ai-analyzer');
-const { getNetworkInfo, configureWindowsFirewall, RemoteAdminServer, ClientLanPresence } = require('./remote-server');
+const {
+  getActiveLanInterfaces,
+  getNetworkInfo,
+  checkWindowsFirewallRules,
+  ensureWindowsFirewallSilent,
+  configureWindowsFirewall,
+  RemoteAdminServer,
+  ClientLanPresence
+} = require('./remote-server');
 const { SelfHostedTunnelManager, RemoteSignalClient, buildDirectConnectCode } = require('./remote-wan');
+const { PermanentDeviceAgent } = require('./remote-agent');
+const { ParentalControlEngine } = require('./parental');
 const { RemoteInputInjector } = require('./remote-input');
 const { getLiveTelemetry, getSmartDisksAndSensors, getDeepSmartReport } = require('./monitor');
 const { Win11Styler } = require('./styler');
 const { RepairRunner, checkIsAdmin, checkPendingReboot, restartWindowsNow } = require('./repair');
 const { scanTempCategories, cleanSelectedCategories } = require('./cleaner');
 const { CloudChatClient } = require('./cloud-chat');
+const { AccountClient } = require('./account-client');
+const { AppUpdater } = require('./updater');
+
+function getAppEdition() {
+  if (process.env.SOSPC_EDITION === 'client' || process.env.SOSPC_EDITION === 'master') {
+    return process.env.SOSPC_EDITION;
+  }
+  try {
+    const ed = JSON.parse(fs.readFileSync(path.join(__dirname, 'edition.json'), 'utf8'));
+    if (ed?.edition === 'client') return 'client';
+  } catch {}
+  return 'master';
+}
+
+function assertMasterEdition() {
+  if (getAppEdition() !== 'master') {
+    throw new Error('Función exclusiva de SOSPC Master (Técnico).');
+  }
+}
 
 let mainWindow = null;
 let widgetWindow = null;
+let noticeOverlayWindow = null;
+let appTray = null;
+let isQuittingApp = false;
 let widgetClickThrough = false;
 let activeWorker = null;
 let aiAnalyzer = null;
@@ -27,11 +60,33 @@ let repairRunner = null;
 let remoteServer = null;
 let tunnelManager = null;
 let remoteSignal = null;
+let deviceAgent = null;
+let parentalEngine = null;
 let clientPresence = null;
 let cloudChat = null;
+let accountClient = null;
+let appUpdater = null;
+let cloudPeerSyncTimer = null;
 let remoteInput = new RemoteInputInjector();
 let pendingRequests = new Map();
 const incomingFileStreams = new Map();
+
+const startHiddenInTray = process.argv.includes('--tray');
+
+if (process.env.SOSPC_ALLOW_MULTI_INSTANCE !== '1') {
+  const gotLock = app.requestSingleInstanceLock();
+  if (!gotLock) {
+    app.quit();
+  } else {
+    app.on('second-instance', () => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.show();
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.focus();
+      }
+    });
+  }
+}
 
 function hashPassword(pwd) {
   return crypto.createHash('sha256').update(`sospc_salt::${pwd}`).digest('hex');
@@ -129,12 +184,142 @@ function sendWorkerRequest(payload) {
   });
 }
 
+function showParentalOverlayNotice({ title, message, durationSec = 10 }) {
+  try {
+    if (noticeOverlayWindow && !noticeOverlayWindow.isDestroyed()) {
+      noticeOverlayWindow.close();
+      noticeOverlayWindow = null;
+    }
+    const display = screen.getPrimaryDisplay();
+    const { width: workW } = display.workAreaSize;
+    const winW = 460;
+    const winH = 170;
+
+    noticeOverlayWindow = new BrowserWindow({
+      width: winW,
+      height: winH,
+      x: Math.round((workW - winW) / 2),
+      y: 36,
+      frame: false,
+      transparent: false,
+      backgroundColor: '#070B14',
+      alwaysOnTop: true,
+      resizable: false,
+      skipTaskbar: true,
+      focusable: true
+    });
+    noticeOverlayWindow.setAlwaysOnTop(true, 'screen-saver');
+
+    const safeTitle = String(title || 'Aviso SOSPC').replace(/[<>&"]/g, '');
+    const safeMsg = String(message || '').replace(/[<>&"]/g, '');
+    const html =
+      `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>` +
+      `body{margin:0;padding:18px 22px;background:#070B14;color:#F8FAFC;font-family:'Segoe UI',system-ui,sans-serif;border:2px solid #10B981;border-radius:12px;box-sizing:border-box;height:100vh;display:flex;flex-direction:column;justify-content:space-between}` +
+      `.t{font-size:16px;font-weight:800;color:#10B981;display:flex;justify-content:space-between;align-items:center}` +
+      `.m{font-size:14px;color:#E2E8F0;line-height:1.45;margin:8px 0}` +
+      `button{align-self:flex-end;background:#10B981;color:#04130E;border:0;border-radius:7px;padding:6px 16px;font-weight:700;cursor:pointer}` +
+      `</style></head><body>` +
+      `<div class="t"><span>${safeTitle}</span><small style="color:#64748B;font-weight:600">SOSPC.cl</small></div>` +
+      `<div class="m">${safeMsg}</div>` +
+      `<button onclick="window.close()">Entendido</button>` +
+      `</body></html>`;
+
+    noticeOverlayWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+    setTimeout(() => {
+      if (noticeOverlayWindow && !noticeOverlayWindow.isDestroyed()) {
+        noticeOverlayWindow.close();
+        noticeOverlayWindow = null;
+      }
+    }, Math.max(3, Math.min(60, Number(durationSec) || 10)) * 1000);
+  } catch {}
+}
+
+function ensureSystemTray() {
+  if (appTray) {
+    refreshTrayMenu();
+    return;
+  }
+  try {
+    const iconPath = path.join(__dirname, '..', '..', 'assets', 'icon.png');
+    const img = nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 });
+    appTray = new Tray(img);
+    appTray.setToolTip('SOSPC.cl Toolkit — Agente de Red y Protección Activo');
+    appTray.on('double-click', () => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    });
+    refreshTrayMenu();
+  } catch {}
+}
+
+function refreshTrayMenu() {
+  if (!appTray || !deviceAgent) return;
+  const st = deviceAgent.getPublicStatus();
+  const formattedId = String(st.deviceId).replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+  const menu = Menu.buildFromTemplate([
+    {
+      label: `SOSPC.cl — ID: ${formattedId}`,
+      enabled: false
+    },
+    {
+      label: st.unattendedEnabled ? '🟢 Acceso Permanente: Activo' : '⚪ Acceso Permanente: Desactivado',
+      enabled: false
+    },
+    { type: 'separator' },
+    {
+      label: 'Abrir Panel SOSPC Toolkit',
+      click: () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.show();
+          if (mainWindow.isMinimized()) mainWindow.restore();
+          mainWindow.focus();
+        }
+      }
+    },
+    {
+      label: 'Ir a Conexión Remota y Red LAN',
+      click: () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.show();
+          mainWindow.focus();
+          mainWindow.webContents.send('app:navigateView', 'remote');
+        }
+      }
+    },
+    { type: 'separator' },
+    {
+      label: 'Salir por completo',
+      click: () => {
+        const cur = deviceAgent.getPublicStatus();
+        if (cur.protectExitWithPassword && cur.unattendedEnabled) {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.show();
+            mainWindow.focus();
+            mainWindow.webContents.send('agent:requestProtectedExit');
+          }
+          return;
+        }
+        isQuittingApp = true;
+        app.quit();
+      }
+    }
+  ]);
+  appTray.setContextMenu(menu);
+}
+
 function createWindow() {
+  const workArea = screen.getPrimaryDisplay().workAreaSize || { width: 1280, height: 820 };
+  const initW = Math.min(1280, Math.max(760, workArea.width - 12));
+  const initH = Math.min(820, Math.max(540, workArea.height - 12));
+
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 820,
-    minWidth: 1020,
-    minHeight: 680,
+    width: initW,
+    height: initH,
+    minWidth: 760,
+    minHeight: 540,
+    show: !startHiddenInTray,
     backgroundColor: '#070B14',
     frame: false,
     icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
@@ -142,16 +327,35 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: false,
+      backgroundThrottling: false
     }
   });
 
+  if (!startHiddenInTray && (workArea.width <= 1120 || workArea.height <= 760)) {
+    mainWindow.maximize();
+  }
+
   mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+
+  mainWindow.on('close', (e) => {
+    if (!isQuittingApp && deviceAgent && deviceAgent.getPublicStatus().residentTrayEnabled) {
+      e.preventDefault();
+      ensureSystemTray();
+      mainWindow.hide();
+    }
+  });
 
   mainWindow.on('closed', () => {
     terminateWorker();
     if (remoteServer) remoteServer.stop();
     if (tunnelManager) tunnelManager.stop();
+    if (deviceAgent) deviceAgent.stop();
+    if (cloudPeerSyncTimer) {
+      clearInterval(cloudPeerSyncTimer);
+      cloudPeerSyncTimer = null;
+    }
+    if (parentalEngine) parentalEngine.stopWatchdog();
     if (clientPresence) clientPresence.stop();
     if (repairRunner) repairRunner.stop();
     if (cloudChat) cloudChat.stop();
@@ -227,11 +431,107 @@ function toggleFloatingWidget() {
   return { open: true };
 }
 
-app.whenReady().then(() => {
+function cleanupOrphanedOldPortableInstances() {
+  return new Promise((resolve) => {
+    const { execFile } = require('child_process');
+    const myDir = path.dirname(process.execPath).toLowerCase().replace(/'/g, "''");
+    const ps =
+      `Get-Process -Name 'SOSPC Toolkit','SOSPC Master','SOSPC Asistencia' -ErrorAction SilentlyContinue | ` +
+      `Where-Object { $_.Id -ne ${process.pid} -and $_.Path -and ([System.IO.Path]::GetDirectoryName($_.Path).ToLower() -ne '${myDir}') } | ` +
+      `Stop-Process -Force -ErrorAction SilentlyContinue`;
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+      { windowsHide: true, timeout: 5000 },
+      () => resolve()
+    );
+  });
+}
+
+app.whenReady().then(async () => {
+  await cleanupOrphanedOldPortableInstances();
   aiAnalyzer = new AIAnalyzer(app.getPath('userData'));
   winStyler = new Win11Styler(app.getPath('userData'));
   cloudChat = new CloudChatClient(app.getPath('userData'));
   remoteSignal = new RemoteSignalClient(app.getPath('userData'));
+  accountClient = new AccountClient(app.getPath('userData'), () => remoteSignal?.config?.adminToken || '');
+  appUpdater = new AppUpdater({
+    currentVersion: app.getVersion(),
+    edition: getAppEdition(),
+    isPortable: Boolean(process.env.PORTABLE_EXECUTABLE_FILE),
+    portableExePath: process.env.PORTABLE_EXECUTABLE_FILE || ''
+  });
+  parentalEngine = new ParentalControlEngine(app.getPath('userData'), {
+    onShowOverlayNotice: (notice) => showParentalOverlayNotice(notice)
+  });
+  parentalEngine.startWatchdog();
+
+  deviceAgent = new PermanentDeviceAgent({
+    userDataDir: app.getPath('userData'),
+    appVersion: app.getVersion(),
+    parentalEngine,
+    checkIsAdminFn: checkIsAdmin,
+    callbacks: {
+      onPeersChanged: (peers) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('agent:peersChanged', peers);
+        }
+      },
+      onAgentStateChanged: (st) => {
+        refreshTrayMenu();
+        if (st.residentTrayEnabled) ensureSystemTray();
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('agent:stateChanged', st);
+        }
+      },
+      onStartAgentStreaming: (opts) => {
+        remoteInput.start();
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('agent:startStreaming', opts);
+        }
+      },
+      onStopAgentStreaming: () => {
+        remoteInput.stop();
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('agent:stopStreaming');
+        }
+      },
+      onControllerPacket: (msg) => {
+        if (msg?.type === 'input' && msg.cmd) {
+          remoteInput.send(msg.cmd);
+          return;
+        }
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('agent:controllerPacket', msg);
+        }
+      },
+      onInteractiveApprovalRequest: (reqInfo) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.show();
+          mainWindow.focus();
+          mainWindow.webContents.send('agent:interactiveRequest', reqInfo);
+        }
+      },
+      onShowOverlayNotice: (notice) => showParentalOverlayNotice(notice)
+    }
+  });
+  deviceAgent.start().then(async () => {
+    ensureSystemTray();
+    // Automatically open Windows Firewall ports silently whenever running as Administrator!
+    try {
+      const fw = await checkWindowsFirewallRules();
+      if (!fw.configured && deviceAgent.getPublicStatus().isAdmin) {
+        await ensureWindowsFirewallSilent(47820);
+      }
+    } catch {}
+    // Start hybrid cloud-assisted LAN/Mesh peer discovery (only in SOSPC Master)
+    if (getAppEdition() === 'master') {
+      syncCloudPeersIntoDeviceAgent().catch(() => {});
+      cloudPeerSyncTimer = setInterval(() => {
+        syncCloudPeersIntoDeviceAgent().catch(() => {});
+      }, 8000);
+    }
+  });
   tunnelManager = new SelfHostedTunnelManager(app.getPath('userData'), (status) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('remote:tunnelStatus', status);
@@ -330,9 +630,23 @@ ipcMain.on('window:maximize', () => {
   if (mainWindow.isMaximized()) mainWindow.unmaximize();
   else mainWindow.maximize();
 });
-ipcMain.on('window:close', () => mainWindow && mainWindow.close());
+ipcMain.on('window:close', () => {
+  if (!mainWindow) return;
+  if (deviceAgent && deviceAgent.getPublicStatus().residentTrayEnabled) {
+    ensureSystemTray();
+    mainWindow.hide();
+  } else {
+    isQuittingApp = true;
+    mainWindow.close();
+  }
+});
 
-// System & Drives
+// System, Edition & Drives
+ipcMain.handle('app:getEdition', async () => ({
+  edition: getAppEdition(),
+  version: app.getVersion(),
+  isPortable: Boolean(process.env.PORTABLE_EXECUTABLE_FILE)
+}));
 ipcMain.handle('system:getDrives', async () => getWindowsDrives());
 ipcMain.handle('system:getSummary', async () => getSystemSummary());
 
@@ -574,9 +888,11 @@ ipcMain.handle('report:exportHtml', async (_, payload) => {
 ipcMain.handle('processes:list', async () => getRunningProcesses());
 ipcMain.handle('processes:kill', async (_, { pid, name }) => killProcess(pid, name));
 
-// Installed Applications
+// Installed Applications & Windows Startup Manager
 ipcMain.handle('apps:list', async () => getInstalledApps());
 ipcMain.handle('apps:uninstall', async (_, uninstallString) => launchUninstaller(uninstallString));
+ipcMain.handle('startup:list', async () => getStartupItems());
+ipcMain.handle('startup:toggle', async (_, opts) => toggleStartupItem(opts || {}));
 
 // Free AI Analyzer
 ipcMain.handle('ai:getConfig', async () => aiAnalyzer.getPublicConfig());
@@ -587,7 +903,10 @@ ipcMain.handle('ai:analyzeFolder', async (_, folderInfo) => aiAnalyzer.analyzeFo
 
 // Remote Support (Admin Server + Client Screen/Input)
 ipcMain.handle('remote:getNetworkInfo', async () => getNetworkInfo());
-ipcMain.handle('remote:startServer', async (_, opts) => remoteServer.start(opts));
+ipcMain.handle('remote:startServer', async (_, opts) => {
+  assertMasterEdition();
+  return remoteServer.start(opts);
+});
 ipcMain.handle('remote:stopServer', async () => {
   remoteServer.stop();
   return { stopped: true };
@@ -671,6 +990,7 @@ ipcMain.on('remote:injectInput', (_, cmd) => {
 
 // Professional Remote Support: Self-Hosted Internet Tunnel + Cloud/P2P Signaling + File Transfer + Clipboard + UAC Auto-Reconnect
 ipcMain.handle('remote:startTunnel', async (_, port) => {
+  assertMasterEdition();
   return tunnelManager.start(port || 47820);
 });
 ipcMain.handle('remote:stopTunnel', async () => {
@@ -690,24 +1010,52 @@ ipcMain.handle('remote:wanRegisterClient', async (_, { payload, baseUrl }) =>
   remoteSignal.registerClient(payload, baseUrl || '')
 );
 ipcMain.handle('remote:wanListWaiting', async (_, baseUrl) => {
+  assertMasterEdition();
   const localClients = remoteServer ? remoteServer.getLocalWaitingClients() : [];
   let cloudClients = [];
   let cloudReachable = false;
+  let authError = false;
   try {
     const res = await remoteSignal.listWaitingClients(baseUrl || '');
     cloudClients = res?.clients || [];
     cloudReachable = true;
-  } catch {}
-  const merged = new Map();
-  for (const c of localClients) merged.set(c.code, { ...c, source: 'local' });
-  for (const c of cloudClients) {
-    if (!merged.has(c.code)) merged.set(c.code, { ...c, source: 'cloud' });
+  } catch (err) {
+    if (/No autorizado|401/i.test(String(err?.message || ''))) {
+      authError = true;
+    }
   }
-  return { ok: true, cloudReachable, clients: Array.from(merged.values()) };
+
+  const mySt = deviceAgent ? deviceAgent.getPublicStatus() : null;
+  const myLocalIps = new Set(getActiveLanInterfaces().map((i) => i.address));
+  const isSelfClient = (c) => {
+    if (!mySt || !c) return false;
+    const meta = parseCloudPlatformMeta(c.platform);
+    if (meta.deviceId && meta.deviceId === mySt.deviceId) return true;
+    if (
+      !meta.deviceId &&
+      String(c.hostname || '').toUpperCase() === String(mySt.hostname || '').toUpperCase() &&
+      (!meta.ip || myLocalIps.has(meta.ip))
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  const merged = new Map();
+  for (const c of localClients) {
+    if (!isSelfClient(c)) merged.set(c.code, { ...c, source: 'local' });
+  }
+  for (const c of cloudClients) {
+    if (!merged.has(c.code) && !isSelfClient(c)) {
+      merged.set(c.code, { ...c, source: 'cloud' });
+    }
+  }
+  return { ok: true, cloudReachable, authError, clients: Array.from(merged.values()) };
 });
-ipcMain.handle('remote:wanClaimRoom', async (_, { payload, baseUrl }) =>
-  remoteSignal.claimRoom(payload, baseUrl || '')
-);
+ipcMain.handle('remote:wanClaimRoom', async (_, { payload, baseUrl }) => {
+  assertMasterEdition();
+  return remoteSignal.claimRoom(payload, baseUrl || '');
+});
 ipcMain.handle('remote:wanSendSignal', async (_, { payload, baseUrl }) =>
   remoteSignal.sendSignal(payload, baseUrl || '')
 );
@@ -889,6 +1237,7 @@ ipcMain.handle('remote:stopClientPresence', async () => {
   return { stopped: true };
 });
 ipcMain.handle('remote:configureFirewall', async (_, port) => configureWindowsFirewall(port));
+ipcMain.handle('remote:checkFirewall', async () => checkWindowsFirewallRules());
 ipcMain.handle('remote:adminHasPassword', async () => {
   return { configured: hasAdminPasswordConfigured() };
 });
@@ -1013,8 +1362,202 @@ ipcMain.handle('app:relaunchAdmin', async () => {
         return;
       }
       resolve({ relaunching: true });
-      setTimeout(() => app.quit(), 450);
+      setTimeout(() => {
+        isQuittingApp = true;
+        app.quit();
+      }, 450);
     });
   });
 });
+
+function parseCloudPlatformMeta(platformStr) {
+  const raw = String(platformStr || '');
+  const meta = { ip: '', deviceId: '', unattended: null, parental: null };
+  for (const part of raw.split('|')) {
+    const [k, v] = part.split('=');
+    if (k === 'ip' && v) meta.ip = v.trim();
+    else if (k === 'id' && /^\d{9}$/.test((v || '').trim())) meta.deviceId = v.trim();
+    else if (k === 'u' && (v === '0' || v === '1')) meta.unattended = v === '1';
+    else if (k === 'p' && (v === '0' || v === '1')) meta.parental = v === '1';
+  }
+  return meta;
+}
+
+function synthetic9DigitIdFromHost(hostname) {
+  const hash = crypto.createHash('sha256').update(`sospc_host::${String(hostname || '').toUpperCase()}`).digest();
+  return String((hash.readUInt32BE(0) % 900000000) + 100000000);
+}
+
+async function syncCloudPeersIntoDeviceAgent() {
+  if (!deviceAgent || !remoteSignal) return;
+  if (!remoteSignal.getPublicConfig().hasAdminToken) return;
+
+  const res = await remoteSignal.listWaitingClients();
+  const clients = res?.clients || [];
+  if (!clients.length) return;
+
+  const mySt = deviceAgent.getPublicStatus();
+  const myLocalIps = new Set(getActiveLanInterfaces().map((i) => i.address));
+  let addedOrUpdated = false;
+
+  for (const c of clients) {
+    const meta = parseCloudPlatformMeta(c.platform);
+    if (meta.deviceId && meta.deviceId === mySt.deviceId) continue;
+    if (
+      !meta.deviceId &&
+      String(c.hostname || '').toUpperCase() === String(mySt.hostname || '').toUpperCase() &&
+      (!meta.ip || myLocalIps.has(meta.ip))
+    ) {
+      continue;
+    }
+
+    const peerId = meta.deviceId || synthetic9DigitIdFromHost(c.hostname || c.code);
+    deviceAgent.ingestDiscoveredAgent(
+      {
+        deviceId: peerId,
+        hostname: c.hostname || 'Equipo SOSPC',
+        username: c.username || '',
+        platform: 'Windows',
+        isAdmin: Boolean(c.isAdmin),
+        unattendedEnabled: meta.unattended !== null ? meta.unattended : undefined,
+        parentalEnabled: meta.parental !== null ? meta.parental : undefined,
+        ip: meta.ip || '',
+        port: 47819,
+        cloudCode: c.code || '',
+        viaCloud: true
+      },
+      meta.ip || ''
+    );
+    addedOrUpdated = true;
+  }
+
+  if (addedOrUpdated && mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('agent:peersChanged', deviceAgent.getSavedPeersWithLiveStatus());
+  }
+}
+
+// ===== PERMANENT DEVICE AGENT, FULL LAN SCANNER, UNATTENDED ACCESS & PARENTAL CONTROL =====
+ipcMain.handle('agent:getStatus', async () => deviceAgent.getPublicStatus());
+ipcMain.handle('agent:configure', async (_, opts) => deviceAgent.configureUnattendedAccess(opts || {}));
+ipcMain.handle('agent:getPeers', async () => {
+  await syncCloudPeersIntoDeviceAgent().catch(() => {});
+  return deviceAgent.getSavedPeersWithLiveStatus();
+});
+ipcMain.handle('agent:savePeer', async (_, peer) => deviceAgent.saveOrUpdatePeer(peer || {}));
+ipcMain.handle('agent:removePeer', async (_, deviceId) => deviceAgent.removeSavedPeer(deviceId));
+ipcMain.handle('agent:buildProof', async (_, { deviceId, nonce, password }) => {
+  return { proof: deviceAgent.buildWsChallengeProof(deviceId, nonce, password) };
+});
+ipcMain.handle('agent:resolveInteractive', async (_, { reqId, accepted }) => {
+  return { ok: deviceAgent.resolveInteractiveApproval(reqId, Boolean(accepted)) };
+});
+ipcMain.on('agent:sendFrame', (_, buf) => {
+  deviceAgent.sendToActiveController(buf, true);
+});
+ipcMain.handle('agent:sendPacket', async (_, pkt) => {
+  return { sent: deviceAgent.sendToActiveController(pkt, false) };
+});
+
+ipcMain.handle('agent:installResident', async () => {
+  const portableExe = process.env.PORTABLE_EXECUTABLE_FILE;
+  const currentExePath = portableExe || process.execPath;
+  return deviceAgent.installPermanentResident({
+    appIsPackaged: app.isPackaged,
+    currentExePath,
+    unpackedAppDir: path.dirname(process.execPath),
+    isPortableRun: Boolean(portableExe),
+    appArgs: !app.isPackaged ? process.argv.slice(1) : []
+  });
+});
+
+ipcMain.handle('agent:uninstallResident', async (_, password) => {
+  return deviceAgent.uninstallPermanentResident(password);
+});
+
+ipcMain.handle('agent:confirmProtectedExit', async (_, password) => {
+  if (!deviceAgent.verifyLocalUnattendedPassword(password)) {
+    throw new Error('Contraseña incorrecta.');
+  }
+  isQuittingApp = true;
+  setTimeout(() => app.quit(), 150);
+  return { exiting: true };
+});
+
+ipcMain.handle('lan:scanFullNetwork', async (_, optionalIp) => {
+  assertMasterEdition();
+  let targetIp = optionalIp;
+  if (!targetIp) {
+    const net = await getNetworkInfo();
+    targetIp = net.primaryLanIp;
+  }
+  if (!targetIp) {
+    throw new Error('No se detectó una conexión activa a red local (Wi-Fi o Cable Ethernet).');
+  }
+  const [report] = await Promise.all([
+    runRustLanScan(targetIp),
+    syncCloudPeersIntoDeviceAgent().catch(() => {})
+  ]);
+  for (const dev of report.devices || []) {
+    if (dev.hasSospc && !dev.isLocal && dev.sospcAgent) {
+      deviceAgent.ingestDiscoveredAgent(dev.sospcAgent, dev.ip);
+    }
+  }
+  return {
+    report,
+    peers: deviceAgent.getSavedPeersWithLiveStatus()
+  };
+});
+
+// Local & Remote Parental Control RPC
+ipcMain.handle('parental:getLocalPolicy', async () => parentalEngine.policy);
+ipcMain.handle('parental:updateLocalPolicy', async (_, patch) => parentalEngine.updatePolicy(patch || {}));
+ipcMain.handle('parental:remoteRpc', async (_, opts) => {
+  assertMasterEdition();
+  return deviceAgent.callRemoteParentalRpc(opts || {});
+});
+
+// ===== OPTIONAL CLIENT LOGIN & MAINTENANCE HISTORY + MASTER CLIENT REPORTS (sospc.cl) =====
+ipcMain.handle('account:getSession', async () => accountClient.getLocalSessionStatus());
+ipcMain.handle('account:login', async (_, creds) => accountClient.loginClient(creds || {}));
+ipcMain.handle('account:getPortal', async () => accountClient.fetchClientPortal());
+ipcMain.handle('account:logout', async () => accountClient.logoutClient());
+
+ipcMain.handle('account:adminListClients', async () => {
+  assertMasterEdition();
+  return accountClient.adminListClients();
+});
+ipcMain.handle('account:adminSaveClient', async (_, payload) => {
+  assertMasterEdition();
+  return accountClient.adminSaveClient(payload || {});
+});
+ipcMain.handle('account:adminGetClientDetail', async (_, clientId) => {
+  assertMasterEdition();
+  return accountClient.adminGetClientDetail(clientId);
+});
+ipcMain.handle('account:adminAddRecord', async (_, payload) => {
+  assertMasterEdition();
+  return accountClient.adminAddRecord(payload || {});
+});
+ipcMain.handle('account:adminDeleteRecord', async (_, recordId) => {
+  assertMasterEdition();
+  return accountClient.adminDeleteRecord(recordId);
+});
+
+// ===== 1-CLICK AUTO-UPDATER VIA GITHUB RELEASES =====
+ipcMain.handle('updater:check', async () => appUpdater.checkForUpdates());
+ipcMain.handle('updater:downloadAndApply', async (_, opts) => {
+  return appUpdater.downloadAndApplyUpdate(
+    opts || {},
+    (prog) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('updater:progress', prog);
+      }
+    },
+    () => {
+      isQuittingApp = true;
+      app.quit();
+    }
+  );
+});
+
 

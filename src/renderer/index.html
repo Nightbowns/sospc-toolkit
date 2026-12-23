@@ -10,9 +10,10 @@
   <!-- Custom Frameless Titlebar -->
   <header class="titlebar">
     <div class="titlebar-left">
+      <button class="sidebar-toggle-btn" id="btnToggleSidebar" title="Mostrar / Ocultar menú lateral (ideal en pantallas pequeñas 1024px)" aria-label="Menú">☰</button>
       <img src="../../assets/icon.png" alt="SOSPC" class="titlebar-icon" />
-      <span class="titlebar-title">SOSPC<span class="accent">.cl</span> Toolkit</span>
-      <span class="titlebar-badge">PORTABLE</span>
+      <span class="titlebar-title" id="appTitlebarBrand">SOSPC<span class="accent">.cl</span> Toolkit</span>
+      <span class="titlebar-badge" id="appEditionBadge">PORTABLE</span>
     </div>
     <div class="titlebar-center">
       <div class="host-pill" id="hostPill">
@@ -43,8 +44,10 @@
       </div>
 
       <nav class="nav-menu">
-        <div class="nav-section-label">HERRAMIENTAS ACTIVAS</div>
-        <button class="nav-item active" data-view="disk">
+        <div class="nav-section-label" id="navPrimarySectionLabel">HERRAMIENTAS ACTIVAS</div>
+
+        <!-- WORKSHOP TOOLS (Always visible in Master; unlocked on-demand by Technician in Client Edition!) -->
+        <button class="nav-item tech-tool active" data-view="disk">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 3v9l6.36 6.36"/>
@@ -53,7 +56,7 @@
           <span class="nav-pill ai-pill">IA</span>
         </button>
 
-        <button class="nav-item" data-view="processes">
+        <button class="nav-item tech-tool" data-view="processes">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M4 19h16M4 15l4-5 4 3 4-6 4 4"/>
           </svg>
@@ -61,7 +64,7 @@
           <span class="nav-pill ai-pill">IA</span>
         </button>
 
-        <button class="nav-item" data-view="apps">
+        <button class="nav-item tech-tool" data-view="apps">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
             <rect x="14" y="3" width="7" height="7" rx="1.5"/>
@@ -72,17 +75,52 @@
           <span class="nav-pill ai-pill">IA</span>
         </button>
 
-        <button class="nav-item" data-view="remote">
+        <button class="nav-item tech-tool" data-view="startup">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <span>Inicio Windows</span>
+          <span class="nav-pill ai-pill">IA</span>
+        </button>
+
+        <button class="nav-item" data-view="remote" id="navRemoteItem">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="2" y="4" width="20" height="13" rx="2"/>
             <path d="M8 21h8M12 17v4"/>
             <circle cx="12" cy="10.5" r="2.2"/>
           </svg>
-          <span>Soporte Remoto</span>
-          <span class="nav-pill live-pill">LAN</span>
+          <span id="navRemoteLabel">Soporte Remoto</span>
+          <span class="nav-pill live-pill" id="navRemotePill">LAN</span>
         </button>
 
-        <button class="nav-item" data-view="system">
+        <button class="nav-item client-only" data-view="checkup">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>Diagnóstico Rápido</span>
+          <span class="nav-pill ai-pill">1-CLIC</span>
+        </button>
+
+        <button class="nav-item client-only" data-view="account">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          <span>Mi Historial SOSPC</span>
+          <span class="nav-pill">Opcional</span>
+        </button>
+
+        <button class="nav-item master-only" data-view="clients-admin">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M19 8v6M22 11h-6"/>
+          </svg>
+          <span>Clientes e Informes</span>
+          <span class="nav-pill ai-pill">WEB</span>
+        </button>
+
+        <button class="nav-item tech-tool" data-view="system">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
           </svg>
@@ -90,7 +128,7 @@
           <span class="nav-pill live-pill">VIVO</span>
         </button>
 
-        <button class="nav-item" data-view="styler">
+        <button class="nav-item tech-tool" data-view="styler">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="13.5" cy="6.5" r="1.5"/>
             <circle cx="17.5" cy="10.5" r="1.5"/>
@@ -102,7 +140,7 @@
           <span class="nav-pill styler-pill">TEMA</span>
         </button>
 
-        <button class="nav-item" data-view="repair">
+        <button class="nav-item tech-tool" data-view="repair">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
           </svg>
@@ -110,34 +148,29 @@
           <span class="nav-pill repair-pill">CMD</span>
         </button>
 
-        <button class="nav-item" data-view="cleaner">
+        <button class="nav-item tech-tool" data-view="cleaner">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
           </svg>
           <span>Limpieza Rápida</span>
           <span class="nav-pill live-pill">GB</span>
         </button>
-
-        <div class="nav-section-label">PRÓXIMOS MÓDULOS</div>
-        <button class="nav-item muted" data-view="roadmap" data-module="startup">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-          </svg>
-          <span>Inicio de Windows</span>
-          <span class="nav-pill">Pronto</span>
-        </button>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="ai-config-btn" id="btnOpenAiConfig" title="Configurar proveedor de IA gratuita">
+        <button class="ai-config-btn tech-tool" id="btnOpenAiConfig" title="Configurar proveedor de IA gratuita">
           <span class="ai-spark">✦</span>
           <span id="sidebarAiLabel">IA Gratis: Pollinations</span>
         </button>
-        <div class="tech-badge">
+        <div class="tech-badge" id="sidebarEditionRoleBadge">
           <span class="tech-dot"></span>
-          Modo Soporte Técnico
+          <span id="sidebarEditionRoleText">Modo Soporte Técnico</span>
         </div>
-        <div class="version-line">v2.9.0-beta • sospc.cl</div>
+        <button class="ai-config-btn" id="btnCheckAppUpdate" style="margin-top:6px;padding:6px 10px;font-size:11.5px;" title="Verificar si existe una nueva versión oficial en GitHub / sospc.cl">
+          <span>↻</span>
+          <span id="sidebarUpdateLabel">Buscar actualización</span>
+        </button>
+        <div class="version-line" id="sidebarVersionLine">v3.3.0-beta • sospc.cl</div>
       </div>
     </aside>
 
@@ -508,42 +541,216 @@
       <section class="view" id="view-remote">
         <div class="view-header">
           <div>
-            <h1>Soporte Remoto SOSPC.cl</h1>
-            <p class="subtitle">Asistencia remota propia por Internet y Red Local • Sin límites comerciales • Directo a tu máquina.</p>
+            <h1 id="remoteViewTitle">Conexión Remota y Red LAN — SOSPC.cl</h1>
+            <p class="subtitle" id="remoteViewSubtitle">Descubrimiento automático en tu red • Acceso sin autorización con contraseña • Control Parental y Soporte Internet.</p>
           </div>
-          <div class="remote-mode-switch">
-            <button class="mode-btn active" data-remote-mode="client">Modo Usuario (Cliente)</button>
-            <button class="mode-btn" data-remote-mode="admin">🔒 Modo Admin (Técnico)</button>
+          <div class="remote-mode-switch master-only" id="remoteModeSwitchBar">
+            <button class="mode-btn active" data-remote-mode="network">🏠 Mis Equipos y Red LAN</button>
+            <button class="mode-btn" data-remote-mode="client">👋 Recibir Asistencia</button>
+            <button class="mode-btn" data-remote-mode="admin">🌐 Centro Técnico Internet</button>
           </div>
         </div>
 
-        <!-- SUBVIEW: CLIENT (USER) MODE — DEFAULT -->
-        <div class="remote-pane active" id="remote-client-pane">
+        <!-- CLIENT EDITION STEP-BY-STEP GUIDE BANNER -->
+        <div class="client-only client-steps-banner">
+          <div class="cstep-item"><strong>1.</strong> Dicta tu <strong>Código de 6 números</strong> de abajo a tu técnico de SOSPC.cl</div>
+          <div class="cstep-sep">→</div>
+          <div class="cstep-item"><strong>2.</strong> Mantén marcada la casilla de autorización mientras dure la ayuda</div>
+          <div class="cstep-sep">→</div>
+          <div class="cstep-item"><strong>3.</strong> Al cerrar esta ventana, la conexión termina al instante</div>
+        </div>
+
+        <!-- SHARED LIVE REMOTE VIEWER (Auto-displays on top whenever controlling/viewing ANY PC on LAN or Internet!) -->
+        <div class="glass-panel viewer-panel hidden" id="remoteViewerPanel" style="margin-bottom:14px;border-color:rgba(16,185,129,0.5);">
+          <div class="viewer-toolbar">
+            <div class="viewer-status">
+              <span class="status-dot offline" id="viewerDot"></span>
+              <strong id="viewerClientName">Esperando conexión...</strong>
+              <span class="priv-badge hidden" id="viewerClientPrivBadge">👤 Estándar</span>
+              <span class="viewer-metrics mono" id="viewerMetrics">—</span>
+            </div>
+            <div class="viewer-controls">
+              <label class="viewer-mini" id="adminScreenPickerWrap">
+                🖥️
+                <select id="adminRemoteScreenSelect" class="select-input compact" disabled>
+                  <option value="0">Pantalla 1</option>
+                </select>
+              </label>
+              <label class="viewer-mini">
+                FPS
+                <select id="adminFpsSelect" class="select-input compact">
+                  <option value="12">12</option>
+                  <option value="18">18</option>
+                  <option value="24" selected>24</option>
+                  <option value="30">30 Fluido</option>
+                </select>
+              </label>
+              <label class="viewer-mini">
+                Calidad
+                <select id="adminQualitySelect" class="select-input compact">
+                  <option value="0.50">Rápida</option>
+                  <option value="0.72" selected>Equilibrada</option>
+                  <option value="0.88">Alta Nitidez</option>
+                </select>
+              </label>
+              <label class="check-label compact-check">
+                <input type="checkbox" id="adminControlEnabled" checked />
+                <span>Control Mouse/Teclado</span>
+              </label>
+              <button class="btn btn-primary btn-sm hidden" id="btnViewerOpenParental">🛡️ Control Parental</button>
+              <button class="btn btn-cyan btn-sm" id="btnToggleAdminWsChat">💬 Chat <span id="adminChatUnread" class="hidden">(0)</span></button>
+              <button class="btn btn-secondary btn-sm" id="btnViewerFullscreen">Pantalla Completa</button>
+              <button class="btn btn-danger btn-sm hidden" id="btnDisconnectClient">Desconectar</button>
+            </div>
+          </div>
+
+          <div class="viewer-pro-bar">
+            <div class="viewer-pro-group">
+              <button class="btn btn-secondary btn-sm" id="btnProSendFile" disabled title="Enviar instalador, script o archivo desde tu PC a Descargas\SOSPC-Soporte">📁 Enviar Archivo</button>
+              <button class="btn btn-secondary btn-sm" id="btnProPushClipboard" disabled title="Copia el texto que tienes en tu PC directo al portapapeles remoto">📤 Pegar mi Texto allá</button>
+              <button class="btn btn-secondary btn-sm" id="btnProPullClipboard" disabled title="Trae a tu PC el texto copiado en el otro equipo">📥 Traer Texto de allá</button>
+              <button class="btn btn-cyan btn-sm" id="btnProRequestAdmin" disabled title="Pide permisos de Administrador en el otro PC">🛡️ Elevar a Admin</button>
+              <button class="btn btn-cyan btn-sm master-only" id="btnProToggleTechTools" disabled title="Activa u oculta tus herramientas técnicas (Disco, Procesos, Inicio, Reparación, Limpieza) dentro de SOSPC Asistencia en el PC del cliente">🧰 Modo Taller allá</button>
+              <button class="btn btn-primary btn-sm master-only" id="btnViewerLogService" title="Abrir Clientes e Informes para dejar registrada esta atención en sospc.cl">📝 Registrar Atención</button>
+              <span class="transfer-progress-pill hidden" id="fileTransferStatusPill">Enviando 0%...</span>
+            </div>
+            <div class="viewer-pro-group">
+              <select id="adminQuickToolSelect" class="select-input compact" disabled>
+                <option value="">🧰 Abrir en el otro PC...</option>
+                <option value="taskmgr">Administrador de Tareas</option>
+                <option value="cmd">Consola CMD</option>
+                <option value="devmgmt">Administrador de Dispositivos</option>
+                <option value="appwiz">Desinstalar Programas (appwiz.cpl)</option>
+                <option value="ncpa">Adaptadores de Red (ncpa.cpl)</option>
+                <option value="winupdate">Windows Update</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="viewer-with-chat">
+            <div class="viewer-stage" id="viewerStage">
+              <div class="viewer-placeholder" id="viewerPlaceholder">
+                <p>Selecciona un equipo de tu red o inicia una sesión remota para ver su pantalla aquí.</p>
+              </div>
+              <video id="remoteVideo" class="hidden" autoplay playsinline muted tabindex="0"></video>
+              <canvas id="remoteCanvas" class="hidden" tabindex="0"></canvas>
+            </div>
+            <aside class="ws-chat-drawer hidden" id="adminWsChatDrawer">
+              <div class="chat-box-head">
+                <span>💬 Chat de Sesión</span>
+                <button class="btn btn-ghost btn-sm" id="btnCloseAdminWsChat" style="padding:2px 6px;">×</button>
+              </div>
+              <div class="quick-replies">
+                <button class="qr-btn" data-qr="Por favor presiona 'Sí' en el aviso de Administrador (UAC) que acaba de aparecer en tu pantalla.">🛡️ Pedir Sí (UAC)</button>
+                <button class="qr-btn" data-qr="Te acabo de enviar un archivo a tu carpeta Descargas\SOSPC-Soporte.">📁 Archivo enviado</button>
+                <button class="qr-btn" data-qr="Hora de guardar tus actividades, cerraremos sesión en unos minutos.">⏰ Aviso familiar</button>
+              </div>
+              <div class="chat-messages" id="adminWsChatMsgs" style="flex:1;">
+                <div class="chat-empty">Chat directo con el equipo conectado.</div>
+              </div>
+              <div class="chat-input-row">
+                <input type="text" id="adminWsChatInput" class="field-input" placeholder="Mensaje al equipo remoto..." />
+                <button class="btn btn-primary btn-sm" id="btnAdminWsChatSend">Enviar</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- TAB 1 (DEFAULT): ANYDESK-STYLE HOME — MIS EQUIPOS, DESCUBIERTOS EN RED & ESCÁNER LAN -->
+        <div class="remote-pane active" id="remote-network-pane">
+          <!-- Top Workstation Bar ("Este puesto de trabajo") -->
+          <div class="workstation-hero">
+            <div class="ws-top-row">
+              <div class="ws-id-block">
+                <div>
+                  <div class="ws-id-label">Este puesto de trabajo (Haz clic para copiar ID)</div>
+                  <div class="ws-id-number mono" id="myAgentIdDisplay" title="Copiar ID permanente de este PC">--- --- ---</div>
+                </div>
+                <div class="ws-badges-row">
+                  <span class="priv-badge" id="myAgentNameBadge">💻 Equipo Local</span>
+                  <span class="priv-badge" id="myUnattendedBadge">⚪ Sin contraseña permanente</span>
+                  <span class="priv-badge hidden" id="myResidentBadge">📌 Segundo Plano Activo</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" id="btnOpenLocalParental">🛡️ Reglas Parentales de Este PC</button>
+                <button class="btn btn-primary btn-sm" id="btnOpenAgentSetup">⚙️ Configurar Acceso Permanente / Segundo Plano</button>
+              </div>
+            </div>
+
+            <!-- AnyDesk-style Quick Connect Bar -->
+            <div class="ws-connect-bar">
+              <span style="font-size:16px;padding-left:6px;">🔍</span>
+              <input type="text" id="directAgentTargetInput" class="mono" placeholder="Ingresa la IP local del otro PC (ej: 192.168.1.5) o Código Directo SOSPC..." />
+              <button class="btn btn-secondary btn-sm" id="btnBarViewOnly" title="Ver la pantalla en silencio sin mover el mouse del otro PC">👁️ Solo Mirar</button>
+              <button class="btn btn-primary btn-sm" id="btnBarControlNow">🖥️ Controlar Pantalla</button>
+            </div>
+          </div>
+
+          <!-- One-time Firewall Notice for Portable .exe on LAN -->
+          <div class="firewall-warn hidden" id="lanFirewallNoticeBanner" style="margin-bottom:12px;">
+            <span>🛡️ <strong>Primera vez en Red Local:</strong> Habilita los puertos de SOSPC en Windows Firewall (1 sola vez) para que tus otros PCs detecten este equipo siempre, incluso en modo Portable.</span>
+            <button class="btn btn-primary btn-sm" id="btnEnableLanFirewallBanner" style="white-space:nowrap;">🛡️ Habilitar Firewall Red Local (1 vez)</button>
+          </div>
+
+          <!-- Section 1: Discovered & Favorite SOSPC Computers (AnyDesk-style Visual Cards!) -->
+          <div class="glass-panel" style="margin-bottom:14px;">
+            <div class="panel-head">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="radar-pulse"></span>
+                <span class="panel-title">🟢 Mis Equipos y Descubiertos con SOSPC en tu Red</span>
+              </div>
+              <span class="mono" style="font-size:11.5px;color:#94A3B8;" id="discoveredPeersCountLabel">Buscando automáticamente...</span>
+            </div>
+            <div id="anydeskPeersGrid" class="anydesk-cards-grid">
+              <div class="lan-empty" style="grid-column:1/-1;padding:14px;">
+                Abre <strong>SOSPC Toolkit</strong> en tu otro notebook o PC de la red: aparecerá aquí automáticamente como tarjeta lista para conectar en 1 clic (sin pedir autorización si activas su contraseña permanente arriba).
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Full Network Scanner (ALL Devices on Wi-Fi / Ethernet via Rust!) -->
+          <div class="glass-panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-title">📡 Todos los Dispositivos Conectados a tu Wi-Fi / Red Local</span>
+                <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;" id="fullLanScanSummaryText">
+                  Detecta routers, notebooks, impresoras, Smart TVs, celulares y muestra cuáles tienen SOSPC abierto.
+                </div>
+              </div>
+              <button class="btn btn-cyan btn-sm" id="btnRunFullLanScan">🔄 Escanear Mi Red Ahora</button>
+            </div>
+            <div id="fullLanDevicesGrid" class="lan-devices-grid">
+              <div class="lan-empty" style="grid-column:1/-1;">Presiona <strong>🔄 Escanear Mi Red Ahora</strong> para ver todos los equipos conectados a tu Internet.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: EXTERNAL CLIENT (USER) MODE -->
+        <div class="remote-pane" id="remote-client-pane">
           <div class="client-split-grid">
-            <!-- Left: Remote Screen Share Connection -->
             <div class="client-card glass-panel" style="margin:0;max-width:none;">
               <div class="client-head">
                 <div class="ai-orb">⚡</div>
                 <div style="flex:1;">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                    <h2>Asistencia Remota SOSPC.cl</h2>
+                    <h2>Recibir Asistencia Externa SOSPC.cl</h2>
                     <span class="priv-badge" id="clientPrivBadge">👤 Modo Estándar</span>
                   </div>
-                  <p>Dicta tu código de 6 números a tu técnico o pega el código directo que él te envíe.</p>
+                  <p>Para clientes externos: dicta tu código temporal de 6 números o pega el código enviado por tu técnico.</p>
                 </div>
               </div>
 
               <div id="clientFormArea">
-                <!-- AnyDesk-style 6-Digit Client Code -->
                 <div class="anydesk-code-box">
                   <div>
-                    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#94A3B8;font-weight:700;">Tu Código de Asistencia (6 números)</div>
+                    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#94A3B8;font-weight:700;">Tu Código Temporal (6 números)</div>
                     <div class="anydesk-code-digits mono" id="clientOwnPinDisplay">--- ---</div>
                     <div class="anydesk-code-sub" id="clientWaitingStatusText">Preparando sala de espera segura...</div>
                   </div>
                   <div style="display:flex;flex-direction:column;gap:6px;">
                     <button class="btn btn-primary btn-sm" id="btnCopyClientOwnPin">📋 Copiar mi código</button>
-                    <button class="btn btn-secondary btn-sm hidden" id="btnClientElevateNow" title="Permite que el técnico pueda instalar programas y reparar Windows sin bloqueos">🛡️ Abrir como Administrador</button>
+                    <button class="btn btn-secondary btn-sm hidden" id="btnClientElevateNow">🛡️ Abrir como Administrador</button>
                   </div>
                 </div>
 
@@ -552,7 +759,6 @@
                   <span>Autorizo a mi técnico de <strong>SOSPC.cl</strong> a ver mi pantalla y controlar mi mouse/teclado durante esta sesión.</span>
                 </label>
 
-                <!-- Single Simple Box for Direct Code from Technician (Tunnel / P2P / LAN) -->
                 <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:12px;">
                   <label class="field-label">¿Tu técnico te envió un Código Directo por WhatsApp? Pégalo aquí:</label>
                   <div style="display:flex;gap:8px;">
@@ -561,9 +767,8 @@
                   </div>
                 </div>
 
-                <!-- Collapsible Manual LAN IP / Port (Clean UI, 100% compatible) -->
                 <details class="details-clean">
-                  <summary>⚙️ Conexión manual en red local (IP / Puerto / PIN)</summary>
+                  <summary>⚙️ Conexión manual clásica (IP / Puerto / PIN)</summary>
                   <div class="client-ip-port-row" style="margin-top:6px;">
                     <div>
                       <label class="field-label">IP o Dominio del Técnico</label>
@@ -589,7 +794,7 @@
                     <strong>Sesión de Soporte SOSPC.cl Activa</strong>
                     <div class="mono" style="font-size:11.5px;color:#94A3B8" id="clientLiveInfo">Conectado...</div>
                   </div>
-                  <button class="btn btn-cyan btn-sm hidden" id="btnClientElevateInSession" title="Reinicia en 2 segundos con permisos de Administrador y reconecta solo">🛡️ Dar Modo Admin</button>
+                  <button class="btn btn-cyan btn-sm hidden" id="btnClientElevateInSession">🛡️ Dar Modo Admin</button>
                 </div>
 
                 <label class="check-label" style="margin: 10px 0; width: 100%; justify-content: center;">
@@ -602,7 +807,6 @@
                   <div id="clientReceivedFilesList" style="margin-top:4px;display:flex;flex-direction:column;gap:4px;"></div>
                 </div>
 
-                <!-- Live Session Chat -->
                 <div class="chat-box compact-chat">
                   <div class="chat-box-head">
                     <span>💬 Chat en vivo con tu técnico</span>
@@ -623,7 +827,6 @@
               </div>
             </div>
 
-            <!-- Right: Direct Internet Chat (sospc.cl Online Presence) -->
             <div class="glass-panel cloud-chat-card">
               <div class="panel-head" style="margin-bottom:8px;">
                 <span class="panel-title">💬 Chat Directo con Técnico SOSPC.cl</span>
@@ -632,16 +835,13 @@
               <p class="ai-note" id="clientCloudNote" style="margin:0 0 10px;">
                 Comprobando si tu técnico de <strong>sospc.cl</strong> está conectado en este momento...
               </p>
-
               <div class="chat-messages cloud-msgs" id="clientCloudMsgs">
                 <div class="chat-empty">Cuando el técnico esté En Línea podrás chatear aquí antes de compartir tu pantalla.</div>
               </div>
-
               <div class="chat-input-row" style="margin-top:8px;">
                 <input type="text" id="clientCloudInput" class="field-input" placeholder="Escribe tu consulta al técnico..." disabled />
                 <button class="btn btn-cyan btn-sm" id="btnClientCloudSend" disabled>Enviar</button>
               </div>
-
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;">
                 <button class="btn btn-ghost btn-sm" id="btnClientCloudRefresh">↻ Comprobar estado</button>
                 <button class="btn btn-secondary btn-sm" id="btnClientOpenWeb">🌐 Soporte / WhatsApp sospc.cl</button>
@@ -650,15 +850,14 @@
           </div>
         </div>
 
-        <!-- SUBVIEW: ADMIN MODE (PROTECTED BY TECHNICIAN LOGIN) -->
+        <!-- TAB 3: EXTERNAL INTERNET TECHNICIAN CENTER (PROTECTED BY TECHNICIAN LOGIN) -->
         <div class="remote-pane" id="remote-admin-pane">
-          <!-- Admin Login Gate -->
           <div class="client-card glass-panel" id="adminLoginGate">
             <div class="client-head">
               <div class="ai-orb">🔒</div>
               <div>
-                <h2 id="adminGateTitle">Acceso Técnico SOSPC (Modo Admin)</h2>
-                <p id="adminGateSubtitle">Ingresa tu contraseña local de técnico para recibir y controlar equipos remotos en este PC.</p>
+                <h2 id="adminGateTitle">Centro Técnico Internet (Modo Admin)</h2>
+                <p id="adminGateSubtitle">Ingresa tu contraseña local de técnico para atender clientes externos por Internet.</p>
               </div>
             </div>
             <div id="adminLoginForm" style="display:flex;flex-direction:column;gap:10px;">
@@ -669,26 +868,23 @@
             </div>
           </div>
 
-          <!-- Admin Unlocked Workspace -->
           <div id="adminUnlockedArea" class="hidden">
             <div class="admin-topbar">
-              <span class="mono" style="font-size:12px;color:#10B981">● Centro de Control Remoto SOSPC.cl — Usando tu PC e Internet</span>
+              <span class="mono" style="font-size:12px;color:#10B981">● Centro Técnico Internet SOSPC.cl — Atendiendo desde tu PC</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-secondary btn-sm" id="btnAdminToggleOnline" title="Activa tu estado En Línea en sospc.cl para recibir chats de clientes">⚪ Ponerse En Línea (Chat)</button>
-                <button class="btn btn-cyan btn-sm" id="btnConfigFirewall" title="Abre los puertos 47820-47822 en Windows Firewall para red local">🛡️ Firewall LAN</button>
+                <button class="btn btn-secondary btn-sm" id="btnAdminToggleOnline">⚪ Ponerse En Línea (Chat)</button>
+                <button class="btn btn-cyan btn-sm" id="btnConfigFirewall">🛡️ Firewall Windows</button>
                 <button class="btn btn-ghost btn-sm" id="btnOpenChangePass">Cambiar clave</button>
                 <button class="btn btn-secondary btn-sm" id="btnLockAdmin">Bloquear Admin</button>
               </div>
             </div>
 
-            <!-- NEW HERO PANEL: INTERNET REMOTE SUPPORT (ZERO ROUTER CONFIG, OWN PC & INTERNET) -->
             <div class="glass-panel wan-hero-panel">
               <div class="panel-head">
-                <span class="panel-title">🌐 Soporte Remoto por Internet (Sin abrir puertos • Directo a tu PC)</span>
+                <span class="panel-title">🌐 Atender Clientes Externos por Internet (Sin abrir puertos • Directo a tu PC)</span>
                 <span class="server-pill offline" id="wanTunnelStatusPill">Túnel Internet Apagado</span>
               </div>
               <div class="wan-hero-grid">
-                <!-- Left: 1-Click Direct Tunnel to Technician's PC (Works immediately tonight!) -->
                 <div class="wan-subbox">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                     <strong style="font-size:13px;color:#F8FAFC;">A) Recibir Cliente en Mi PC (1 Clic)</strong>
@@ -708,7 +904,6 @@
                   </div>
                 </div>
 
-                <!-- Right: Connect by Client's 6-Digit Code / Cloud Waiting Room -->
                 <div class="wan-subbox">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                     <strong style="font-size:13px;color:#F8FAFC;">B) Entrar con Código de 6 números del Cliente</strong>
@@ -719,16 +914,15 @@
                     <button class="btn btn-primary" id="btnConnectByClientCode" style="white-space:nowrap;">⚡ Conectar</button>
                   </div>
                   <div id="adminWaitingRoomList" class="lan-peers-list" style="margin-top:8px;max-height:110px;overflow-y:auto;">
-                    <span class="lan-empty">Los clientes con Modo Usuario abierto aparecerán aquí automáticamente al subir <code>toolkit-remote.php</code> a <code>sospc.cl/api/</code>.</span>
+                    <span class="lan-empty">Clientes esperando soporte online en <code>sospc.cl</code> aparecerán aquí.</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- ADMIN ONLINE CLOUD CHAT INBOX (sospc.cl) -->
             <div class="glass-panel hidden" id="adminCloudChatPanel" style="margin-bottom:14px;border-color:rgba(16,185,129,0.38);">
               <div class="panel-head" style="margin-bottom:8px;">
-                <span class="panel-title">🟢 Bandeja de Chat Online (sospc.cl) — Clientes esperando soporte</span>
+                <span class="panel-title">🟢 Bandeja de Chat Online (sospc.cl)</span>
                 <button class="btn btn-ghost btn-sm" id="btnAdminCloudRefresh">↻ Actualizar</button>
               </div>
               <div class="admin-cloud-split">
@@ -741,7 +935,7 @@
                   </div>
                   <div class="chat-input-row" style="margin-top:6px;">
                     <input type="text" id="adminCloudInput" class="field-input" placeholder="Responder al cliente..." disabled />
-                    <button class="btn btn-cyan btn-sm" id="btnAdminCloudSendInvite" disabled title="Envía tu código directo al chat para que el cliente conecte en 1 clic">⚡ Enviar Remoto</button>
+                    <button class="btn btn-cyan btn-sm" id="btnAdminCloudSendInvite" disabled>⚡ Enviar Remoto</button>
                     <button class="btn btn-primary btn-sm" id="btnAdminCloudSend" disabled>Enviar</button>
                   </div>
                 </div>
@@ -749,115 +943,19 @@
             </div>
 
             <div class="firewall-warn hidden" id="firewallWarnBanner">
-              <span>⚠️ Windows tiene tu red en perfil <strong>Público</strong>: el Firewall puede bloquear conexiones en red local (el Túnel Internet funciona igual sin tocar esto).</span>
+              <span>⚠️ Windows tiene tu red en perfil <strong>Público</strong>: habilita los puertos si atiendes en red local.</span>
               <button class="btn btn-primary btn-sm" id="btnFixFirewallInline">Abrir Puertos LAN</button>
             </div>
 
-            <!-- Remote Screen Viewer (Moved right under Internet Panel for ergonomic workflow!) -->
-            <div class="glass-panel viewer-panel" id="remoteViewerPanel" style="margin-bottom:14px;">
-              <div class="viewer-toolbar">
-                <div class="viewer-status">
-                  <span class="status-dot offline" id="viewerDot"></span>
-                  <strong id="viewerClientName">Esperando conexión del cliente...</strong>
-                  <span class="priv-badge hidden" id="viewerClientPrivBadge">👤 Estándar</span>
-                  <span class="viewer-metrics mono" id="viewerMetrics">—</span>
-                </div>
-                <div class="viewer-controls">
-                  <label class="viewer-mini" id="adminScreenPickerWrap">
-                    🖥️
-                    <select id="adminRemoteScreenSelect" class="select-input compact" disabled>
-                      <option value="0">Pantalla 1</option>
-                    </select>
-                  </label>
-                  <label class="viewer-mini">
-                    FPS
-                    <select id="adminFpsSelect" class="select-input compact">
-                      <option value="12">12</option>
-                      <option value="18">18</option>
-                      <option value="24" selected>24</option>
-                      <option value="30">30 Fluido</option>
-                    </select>
-                  </label>
-                  <label class="viewer-mini">
-                    Calidad
-                    <select id="adminQualitySelect" class="select-input compact">
-                      <option value="0.50">Rápida</option>
-                      <option value="0.72" selected>Equilibrada</option>
-                      <option value="0.88">Alta Nitidez</option>
-                    </select>
-                  </label>
-                  <label class="check-label compact-check">
-                    <input type="checkbox" id="adminControlEnabled" checked />
-                    <span>Control Mouse/Teclado</span>
-                  </label>
-                  <button class="btn btn-cyan btn-sm" id="btnToggleAdminWsChat">💬 Chat <span id="adminChatUnread" class="hidden">(0)</span></button>
-                  <button class="btn btn-secondary btn-sm" id="btnViewerFullscreen">Pantalla Completa</button>
-                  <button class="btn btn-danger-outline btn-sm hidden" id="btnDisconnectClient">Desconectar</button>
-                </div>
-              </div>
-
-              <!-- Pro Technician Action Bar (Active during session) -->
-              <div class="viewer-pro-bar">
-                <div class="viewer-pro-group">
-                  <button class="btn btn-secondary btn-sm" id="btnProSendFile" disabled title="Enviar instalador, script o archivo desde tu PC a Descargas\SOSPC-Soporte del cliente">📁 Enviar Archivo</button>
-                  <button class="btn btn-secondary btn-sm" id="btnProPushClipboard" disabled title="Copia el texto que tienes en tu PC directo al portapapeles del cliente">📤 Pegar mi Texto allá</button>
-                  <button class="btn btn-secondary btn-sm" id="btnProPullClipboard" disabled title="Trae a tu PC el texto que el cliente tenga copiado">📥 Traer Texto de allá</button>
-                  <button class="btn btn-cyan btn-sm" id="btnProRequestAdmin" disabled title="Pide permisos de Administrador en el PC del cliente y reconecta automático en 3 segundos">🛡️ Elevar a Admin</button>
-                  <span class="transfer-progress-pill hidden" id="fileTransferStatusPill">Enviando 0%...</span>
-                </div>
-                <div class="viewer-pro-group">
-                  <select id="adminQuickToolSelect" class="select-input compact" disabled>
-                    <option value="">🧰 Abrir en PC del Cliente...</option>
-                    <option value="taskmgr">Administrador de Tareas</option>
-                    <option value="cmd">Consola CMD</option>
-                    <option value="devmgmt">Administrador de Dispositivos</option>
-                    <option value="appwiz">Desinstalar Programas (appwiz.cpl)</option>
-                    <option value="ncpa">Adaptadores de Red (ncpa.cpl)</option>
-                    <option value="winupdate">Windows Update</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="viewer-with-chat">
-                <div class="viewer-stage" id="viewerStage">
-                  <div class="viewer-placeholder" id="viewerPlaceholder">
-                    <p>Haz clic en <strong>🚀 Activar Internet en Mi PC</strong> para recibir a cualquier cliente sin abrir puertos, o entra con su <strong>Código de 6 números</strong>.</p>
-                    <p class="mono" style="font-size:11.5px;margin-top:6px;color:#64748B">Control nativo en Rust (sin PowerShell), video fluido, envío de archivos y elevación a Administrador.</p>
-                  </div>
-                  <video id="remoteVideo" class="hidden" autoplay playsinline muted tabindex="0"></video>
-                  <canvas id="remoteCanvas" class="hidden" tabindex="0"></canvas>
-                </div>
-                <aside class="ws-chat-drawer hidden" id="adminWsChatDrawer">
-                  <div class="chat-box-head">
-                    <span>💬 Chat de Sesión</span>
-                    <button class="btn btn-ghost btn-sm" id="btnCloseAdminWsChat" style="padding:2px 6px;">×</button>
-                  </div>
-                  <div class="quick-replies">
-                    <button class="qr-btn" data-qr="Por favor presiona 'Sí' en el aviso de Administrador (UAC) que acaba de aparecer en tu pantalla.">🛡️ Pedir Sí (UAC)</button>
-                    <button class="qr-btn" data-qr="Te acabo de enviar un archivo a tu carpeta Descargas\SOSPC-Soporte.">📁 Archivo enviado</button>
-                    <button class="qr-btn" data-qr="Listo por mi lado, ¿puedes probar ahora si funciona bien?">✅ Prueba ahora</button>
-                  </div>
-                  <div class="chat-messages" id="adminWsChatMsgs" style="flex:1;">
-                    <div class="chat-empty">Chat directo con el cliente conectado.</div>
-                  </div>
-                  <div class="chat-input-row">
-                    <input type="text" id="adminWsChatInput" class="field-input" placeholder="Mensaje al cliente..." />
-                    <button class="btn btn-primary btn-sm" id="btnAdminWsChatSend">Enviar</button>
-                  </div>
-                </aside>
-              </div>
-            </div>
-
-            <!-- Collapsible Local Network (LAN) & Advanced Server Settings -->
             <details class="details-clean">
-              <summary>🏠 Opciones de Red Local (Taller / Mismo Wi-Fi) y Configuración Avanzada de Puerto</summary>
+              <summary>🏠 Configuración Avanzada de Servidor Local (:47820)</summary>
               <div class="glass-panel lan-radar-box" style="margin:8px 0 14px;">
                 <div class="lan-radar-head">
                   <span class="radar-pulse"></span>
-                  <strong>Radar LAN — Equipos con SOSPC Toolkit en tu mismo Wi-Fi</strong>
+                  <strong>Radar Clásico Modo Usuario</strong>
                 </div>
                 <div id="adminLanPeersList" class="lan-peers-list">
-                  <span class="lan-empty">Buscando PCs en Modo Usuario dentro de tu red local...</span>
+                  <span class="lan-empty">Buscando equipos...</span>
                 </div>
               </div>
 
@@ -886,16 +984,16 @@
                       <label class="field-label">PIN de Sesión (6 dígitos)</label>
                       <div class="pin-row">
                         <input type="text" id="adminPinInput" class="field-input mono pin-input" maxlength="6" />
-                        <button class="btn btn-secondary btn-sm" id="btnNewPin" title="Generar nuevo PIN">↻</button>
+                        <button class="btn btn-secondary btn-sm" id="btnNewPin">↻</button>
                       </div>
                     </div>
                   </div>
                   <div class="field-row single">
                     <label class="field-label">Dominio propio opcional (ej. wss://remoto.sospc.cl)</label>
-                    <input type="text" id="adminManualHost" class="field-input mono" placeholder="Opcional si tienes túnel fijo propio" />
+                    <input type="text" id="adminManualHost" class="field-input mono" placeholder="Opcional" />
                   </div>
                   <div class="admin-server-actions">
-                    <button class="btn btn-primary" id="btnStartServer">Iniciar Solo en Red Local (LAN)</button>
+                    <button class="btn btn-primary" id="btnStartServer">Iniciar Servidor :47820</button>
                     <button class="btn btn-danger-outline hidden" id="btnStopServer">Detener Servidor</button>
                   </div>
                 </div>
@@ -906,22 +1004,10 @@
                     <span class="server-pill offline" id="serverStatusPill">Servidor Apagado</span>
                   </div>
                   <div class="invite-box">
-                    <div class="invite-line">
-                      <span>IP LAN:</span>
-                      <strong class="mono emerald" id="inviteLanIp">—</strong>
-                    </div>
-                    <div class="invite-line">
-                      <span>Puerto:</span>
-                      <strong class="mono" id="invitePortText">47820</strong>
-                    </div>
-                    <div class="invite-line">
-                      <span>Túnel / WAN:</span>
-                      <strong class="mono" id="inviteWanText">—</strong>
-                    </div>
-                    <div class="invite-line">
-                      <span>PIN de acceso:</span>
-                      <strong class="mono pin-big" id="invitePinText">------</strong>
-                    </div>
+                    <div class="invite-line"><span>IP LAN:</span><strong class="mono emerald" id="inviteLanIp">—</strong></div>
+                    <div class="invite-line"><span>Puerto:</span><strong class="mono" id="invitePortText">47820</strong></div>
+                    <div class="invite-line"><span>Túnel / WAN:</span><strong class="mono" id="inviteWanText">—</strong></div>
+                    <div class="invite-line"><span>PIN de acceso:</span><strong class="mono pin-big" id="invitePinText">------</strong></div>
                   </div>
                   <div class="invite-buttons">
                     <button class="btn btn-cyan btn-sm" id="btnCopyLanInvite">Copiar datos LAN</button>
@@ -1310,6 +1396,75 @@
         </div>
       </section>
 
+      <!-- VIEW: WINDOWS STARTUP MANAGER + AI -->
+      <section class="view" id="view-startup">
+        <div class="view-header">
+          <div>
+            <h1>Gestor de Inicio de Windows + IA</h1>
+            <p class="subtitle">Desactiva programas pesados que ralentizan el arranque de Windows sin desinstalarlos (100% reversible).</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btnRefreshStartup">↻ Actualizar Lista</button>
+          </div>
+        </div>
+
+        <div class="kpi-row kpi-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Total al Inicio</span>
+            <span class="kpi-value" id="startupKpiTotal">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Activos</span>
+            <span class="kpi-value emerald" id="startupKpiEnabled">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Desactivados</span>
+            <span class="kpi-value" id="startupKpiDisabled">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Impacto Alto Activos</span>
+            <span class="kpi-value warn-text" id="startupKpiHigh">0</span>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <input type="text" id="startupSearchInput" class="search-input" placeholder="Buscar programa de inicio (ej: Steam, Discord, Teams, OneDrive, Adobe)..." />
+          <select id="startupFilterSelect" class="select-input">
+            <option value="all">Mostrar Todos</option>
+            <option value="enabled">Solo Activos</option>
+            <option value="disabled">Solo Desactivados</option>
+            <option value="high">Solo Impacto Alto</option>
+          </select>
+        </div>
+
+        <div class="split-workspace">
+          <div class="table-wrap split-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Programa y Comando</th>
+                  <th>Origen</th>
+                  <th>Impacto</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="startupBody">
+                <tr><td colspan="5" class="empty-cell">Cargando programas de inicio...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="ai-inspector glass-panel" id="startupAiInspector">
+            <div class="ai-inspector-empty">
+              <div class="ai-orb">⚡</div>
+              <h3>Asistente IA de Arranque</h3>
+              <p>Haz clic en <strong>✦ IA</strong> en cualquier programa para saber si es seguro desactivarlo del inicio de Windows para acelerar el encendido.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
       <!-- VIEW: ROADMAP MODULES -->
       <section class="view" id="view-roadmap">
         <div class="roadmap-card glass-panel">
@@ -1318,6 +1473,230 @@
           <p id="roadmapDesc">Este módulo está planificado dentro de la arquitectura escalable de SOSPC Toolkit.</p>
           <ul class="roadmap-list" id="roadmapList"></ul>
           <button class="btn btn-primary" id="btnBackToDisk">Volver al Analizador de Disco</button>
+        </div>
+      </section>
+
+      <!-- VIEW (CLIENT EDITION): 1-CLICK FRIENDLY PC HEALTH CHECKUP -->
+      <section class="view" id="view-checkup">
+        <div class="view-header">
+          <div>
+            <h1>Diagnóstico Rápido de Mi Equipo</h1>
+            <p class="subtitle">Revisa en lenguaje simple el estado de tu disco, memoria, temperatura y archivos basura acumulados.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btnRunQuickCheckup">🩺 Analizar Mi PC Ahora</button>
+          </div>
+        </div>
+
+        <div id="checkupResultsGrid" class="checkup-cards-grid">
+          <div class="glass-panel" style="grid-column:1/-1;padding:24px;text-align:center;">
+            <div style="font-size:32px;margin-bottom:8px;">🩺</div>
+            <h3 style="margin:0 0 6px;color:#F8FAFC;">Chequeo Preventivo en 1 Clic</h3>
+            <p style="margin:0 0 14px;color:#94A3B8;font-size:13px;">Presiona <strong>Analizar Mi PC Ahora</strong> para revisar si tu disco necesita espacio, si hay sobrecalentamiento o si tienes basura temporal ralentizando Windows.</p>
+            <button class="btn btn-primary" id="btnRunQuickCheckupHero">⚡ Iniciar Chequeo Gratuito</button>
+          </div>
+        </div>
+
+        <div class="glass-panel hidden" id="checkupCtaBanner" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-color:rgba(16,185,129,0.4);">
+          <div>
+            <strong style="font-size:14px;color:#F8FAFC;" id="checkupCtaTitle">¿Tu equipo anda lento o necesita mantención?</strong>
+            <div style="font-size:12.5px;color:#94A3B8;margin-top:3px;" id="checkupCtaSub">Un técnico de SOSPC.cl puede optimizarlo por soporte remoto o agendar limpieza física.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-cyan hidden" id="btnCheckupCleanTemp">🧹 Limpiar Basura Temporal</button>
+            <button class="btn btn-secondary" id="btnCheckupGoRemote">⚡ Pedir Soporte Remoto</button>
+            <button class="btn btn-primary" id="btnCheckupOpenWhatsapp">📲 Consultar en SOSPC.cl</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW (CLIENT EDITION): OPTIONAL SOSPC.CL LOGIN & SERVICE HISTORY -->
+      <section class="view" id="view-account">
+        <div class="view-header">
+          <div>
+            <h1>Mi Cuenta e Historial — SOSPC.cl <span class="disk-tech-tag" style="vertical-align:middle;margin-left:6px;">Opcional</span></h1>
+            <p class="subtitle">Consulta cuándo fue la última mantención de tu PC, tus soportes remotos realizados y los informes de tu técnico.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm hidden" id="btnClientAccountRefresh">↻ Actualizar</button>
+            <button class="btn btn-danger-outline btn-sm hidden" id="btnClientAccountLogout">Cerrar Sesión</button>
+          </div>
+        </div>
+
+        <!-- Login Box (Optional!) -->
+        <div class="glass-panel" id="clientAccountLoginBox" style="max-width:520px;margin:12px auto;padding:24px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div class="ai-orb">👤</div>
+            <div>
+              <h2 style="margin:0;font-size:17px;">Iniciar Sesión de Cliente (Opcional)</h2>
+              <p style="margin:3px 0 0;font-size:12.5px;color:#94A3B8;">No necesitas cuenta para recibir soporte urgente. Inicia sesión si quieres ver tu historial de mantenciones e informes.</p>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="field-label">Tu Correo Electrónico o RUT</label>
+              <input type="text" id="clientLoginIdentifier" class="field-input" placeholder="Ej: cliente@correo.cl o 12.345.678-9" />
+            </div>
+            <div>
+              <label class="field-label">Tu Clave de Cliente SOSPC</label>
+              <input type="password" id="clientLoginPassword" class="field-input mono" placeholder="Clave entregada por tu técnico SOSPC.cl" />
+            </div>
+            <button class="btn btn-primary client-connect-btn" id="btnClientAccountLogin" style="margin-top:4px;">Ver Mis Atenciones e Informes</button>
+            <p class="ai-note" style="text-align:center;margin:4px 0 0;">¿Aún no tienes clave? Pídesela a tu técnico durante tu atención para activar tu ficha digital.</p>
+          </div>
+        </div>
+
+        <!-- Logged-In Portal Dashboard -->
+        <div id="clientAccountPortalBox" class="hidden">
+          <div class="kpi-row kpi-4" style="margin-bottom:14px;">
+            <div class="kpi-card">
+              <span class="kpi-label">Cliente SOSPC.cl</span>
+              <span class="kpi-value" style="font-size:16px;" id="portalClientName">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Última Mantención</span>
+              <span class="kpi-value emerald" style="font-size:16px;" id="portalLastMaint">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Último Soporte Remoto</span>
+              <span class="kpi-value" style="font-size:16px;" id="portalLastRemote">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Estado Preventivo</span>
+              <span class="kpi-value" style="font-size:15px;" id="portalMaintStatus">—</span>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-head">
+              <span class="panel-title">📋 Historial de Atenciones e Informes Técnicos</span>
+              <span class="mono" style="font-size:11.5px;color:#94A3B8;" id="portalRecordsCountLabel">0 atenciones</span>
+            </div>
+            <div id="portalRecordsTimeline" class="records-timeline"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW (MASTER EDITION ONLY): ADMINISTER CLIENTS & WRITE SERVICE REPORTS -->
+      <section class="view" id="view-clients-admin">
+        <div class="view-header">
+          <div>
+            <h1>Gestión de Clientes e Informes — SOSPC.cl</h1>
+            <p class="subtitle">Crea accesos para tus clientes y publica informes de mantención o soporte remoto visibles en su aplicación.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" id="btnAdminReloadClients">↻ Sincronizar con sospc.cl</button>
+            <button class="btn btn-primary btn-sm" id="btnAdminNewClient">+ Nuevo Cliente</button>
+          </div>
+        </div>
+
+        <div class="clients-admin-grid">
+          <!-- Left Column: Client Directory + Create/Edit Client Form -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="glass-panel">
+              <div class="panel-head">
+                <span class="panel-title">👥 Cartera de Clientes</span>
+                <span class="mono" style="font-size:11px;color:#94A3B8;" id="adminClientsCountLbl">0 clientes</span>
+              </div>
+              <input type="text" id="adminClientSearchInput" class="field-input" placeholder="Buscar por nombre, correo o RUT..." style="margin-bottom:8px;" />
+              <div id="adminClientsListBox" class="admin-clients-list">
+                <div class="lan-empty">Cargando clientes desde sospc.cl...</div>
+              </div>
+            </div>
+
+            <div class="glass-panel" id="adminClientFormCard">
+              <div class="panel-head" style="margin-bottom:8px;">
+                <span class="panel-title" id="adminClientFormTitle">➕ Crear / Editar Cuenta de Cliente</span>
+              </div>
+              <input type="hidden" id="admCliId" value="" />
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div>
+                  <label class="field-label">Nombre del Cliente o Empresa</label>
+                  <input type="text" id="admCliName" class="field-input" placeholder="Ej: Juan Pérez" />
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div>
+                    <label class="field-label">Correo o RUT (su usuario)</label>
+                    <input type="text" id="admCliIdent" class="field-input" placeholder="correo@ejemplo.cl o RUT" />
+                  </div>
+                  <div>
+                    <label class="field-label">WhatsApp / Teléfono</label>
+                    <input type="text" id="admCliPhone" class="field-input" placeholder="+56 9 ..." />
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">Clave de acceso para el cliente (mín. 4 caracteres)</label>
+                  <input type="text" id="admCliPass" class="field-input mono" placeholder="Ej: sospc2026 (deja vacío al editar si no cambia)" />
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                  <button class="btn btn-ghost btn-sm" id="btnAdmCliClear">Limpiar</button>
+                  <button class="btn btn-primary btn-sm" id="btnAdmCliSave">💾 Guardar Cliente</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Write Report + Selected Client's Reports History -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="glass-panel" style="border-color:rgba(16,185,129,0.38);">
+              <div class="panel-head" style="margin-bottom:8px;">
+                <span class="panel-title">📝 Redactar Informe de Atención / Mantención</span>
+                <span class="mono emerald" style="font-size:11.5px;" id="admSelectedClientBadge">Selecciona un cliente a la izquierda</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:grid;grid-template-columns:1.2fr 0.9fr 1fr;gap:8px;">
+                  <div>
+                    <label class="field-label">Tipo de Atención</label>
+                    <select id="admRecType" class="select-input" style="width:100%;">
+                      <option value="Soporte Remoto">⚡ Soporte Remoto Online</option>
+                      <option value="Mantención Preventiva">🧹 Mantención Preventiva Completa</option>
+                      <option value="Optimización y Limpieza">🚀 Optimización de Windows / Disco</option>
+                      <option value="Upgrade SSD / RAM">💾 Upgrade de SSD / Memoria RAM</option>
+                      <option value="Reparación de Sistema">🛠️ Reparación de Sistema / Formateo</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Fecha de Atención</label>
+                    <input type="date" id="admRecDate" class="field-input mono" />
+                  </div>
+                  <div>
+                    <label class="field-label">Equipo / Notebook</label>
+                    <input type="text" id="admRecDevice" class="field-input" placeholder="Ej: Notebook HP Victus" />
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">Título Corto del Trabajo Realizado</label>
+                  <input type="text" id="admRecSummary" class="field-input" placeholder="Ej: Limpieza de temporales, reparación DISM/SFC y eliminación de bloatware" />
+                </div>
+                <div>
+                  <label class="field-label">Detalle del Informe Técnico (lo verá el cliente en su app)</label>
+                  <textarea id="admRecDetails" class="field-input" rows="4" style="resize:vertical;font-family:inherit;" placeholder="Describe qué se revisó, qué problemas se corrigieron y en qué estado quedó el equipo..."></textarea>
+                </div>
+                <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;">
+                  <div>
+                    <label class="field-label">Recomendaciones al Cliente (opcional)</label>
+                    <input type="text" id="admRecRecom" class="field-input" placeholder="Ej: Se recomienda cambio de pasta térmica en 6 meses" />
+                  </div>
+                  <div>
+                    <label class="field-label">Próxima Mantención Sugerida</label>
+                    <input type="date" id="admRecNextDate" class="field-input mono" />
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+                  <button class="btn btn-primary" id="btnAdmPublishRecord">📤 Publicar Informe en Cuenta del Cliente</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <div class="panel-head">
+                <span class="panel-title">📂 Historial Publicado de Este Cliente</span>
+              </div>
+              <div id="admClientRecordsBox" class="records-timeline" style="max-height:270px;overflow-y:auto;">
+                <div class="lan-empty">Selecciona un cliente a la izquierda para ver o administrar sus informes.</div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -1623,11 +2002,262 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
+  <!-- MODAL 1: Unattended Access & Background Resident Installer (Setup on Notebook / Target PC) -->
+  <div class="modal-backdrop hidden" id="agentSetupModal">
+    <div class="modal-card modal-wide modal-cyan" style="width:580px;">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">⚙️</div>
+        <div>
+          <h3>Acceso Permanente sin Autorización y Segundo Plano</h3>
+          <p class="modal-sub">Configura este equipo para entrar en 1 clic desde tu otro PC (ideal para tu notebook o Control Parental)</p>
+        </div>
+      </div>
+      <div class="modal-body" style="gap:10px;">
+        <div>
+          <label class="field-label">Nombre visible de este equipo en la red</label>
+          <input type="text" id="agentAliasInput" class="field-input" placeholder="Ej: Notebook Oficina o PC Estudio" />
+        </div>
+
+        <label class="check-label" style="padding:8px 10px;background:rgba(16,185,129,0.1);border-radius:8px;border:1px solid rgba(16,185,129,0.3);">
+          <input type="checkbox" id="agentUnattendedCheck" />
+          <span><strong>🔑 Permitir Acceso Permanente con Contraseña</strong> (entrar sin pedir clic de autorización)</span>
+        </label>
+
+        <div>
+          <label class="field-label">Contraseña de Acceso Permanente / Control Parental (mín. 4 caracteres)</label>
+          <input type="password" id="agentUnattendedPassInput" class="field-input mono" placeholder="Define tu contraseña secreta (deja vacío si ya la creaste)" />
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:rgba(7,11,20,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
+          <strong style="font-size:12.5px;color:#00E5FF;">📌 Ejecución Constante en Segundo Plano</strong>
+          <label class="check-label">
+            <input type="checkbox" id="agentTrayCheck" />
+            <span>Mantener abierto junto al reloj de Windows al cerrar la ventana con la <strong>X</strong></span>
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="agentProtectExitCheck" />
+            <span>🔒 Pedir esta contraseña para poder cerrar SOSPC desde el reloj (evita que un menor lo apague)</span>
+          </label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+            <span class="mono" style="font-size:11.5px;color:#94A3B8;" id="agentResidentStatusLabel">Inicio con Windows: No instalado</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-cyan btn-sm" id="btnInstallResidentNow">📌 Instalar Inicio Automático (Admin + Firewall)</button>
+              <button class="btn btn-danger-outline btn-sm hidden" id="btnUninstallResidentNow">Quitar Inicio</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCloseAgentSetup">Cancelar</button>
+        <button class="btn btn-primary" id="btnSaveAgentSetup">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Enter & Save Password for Remote Notebook (1-Click Auto-Login thereafter!) -->
+  <div class="modal-backdrop hidden" id="peerPasswordModal">
+    <div class="modal-card modal-cyan">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">🔑</div>
+        <div>
+          <h3 id="peerPassModalTitle">Conectar a Equipo</h3>
+          <p class="modal-sub" id="peerPassModalSub">Ingresa la contraseña de acceso permanente configurada en ese PC</p>
+        </div>
+      </div>
+      <div class="modal-body" style="gap:10px;">
+        <label class="field-label">Contraseña del equipo remoto</label>
+        <input type="password" id="peerPassInput" class="field-input mono" placeholder="Contraseña permanente..." />
+        <label class="check-label">
+          <input type="checkbox" id="peerRememberPassCheck" checked />
+          <span>⭐ Guardar en <strong>Mis Equipos</strong> para conectar siempre en <strong>1 clic</strong> sin volver a escribirla</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCancelPeerPass">Cancelar</button>
+        <button class="btn btn-ghost btn-sm" id="btnAskInteractiveInstead" title="Si no configuraste contraseña, envía aviso para que acepten allá">🔔 Pedir permiso allá</button>
+        <button class="btn btn-primary" id="btnConfirmPeerPass">⚡ Entrar Ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Full Parental Control & Remote Device Management Center -->
+  <div class="modal-backdrop hidden" id="parentalControlModal">
+    <div class="modal-card modal-wide modal-cyan" style="width:880px;max-width:95vw;">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">🛡️</div>
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3 id="parentalModalTitle">Control Parental y Gestión Total</h3>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-ghost btn-sm" id="btnRefreshParentalSnap">↻ Actualizar Actividad</button>
+              <button class="btn btn-cyan btn-sm" id="btnParentalWatchScreen">👁️ Ver Pantalla en Silencio</button>
+            </div>
+          </div>
+          <p class="modal-sub" id="parentalModalSub">Supervisión en vivo, pausa de Internet, bloqueo de juegos/sitios y horario nocturno.</p>
+        </div>
+      </div>
+
+      <div class="modal-body" style="max-height:68vh;overflow-y:auto;">
+        <div class="parental-grid">
+          <!-- Left Column: Live Open Apps/Games & Quick Actions -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="parental-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <strong style="font-size:13px;color:#10B981;">📊 Actividad en este momento</strong>
+                <span class="mono" style="font-size:11px;color:#94A3B8;" id="parentalUptimeLabel">—</span>
+              </div>
+              <div style="font-size:12px;color:#E2E8F0;background:rgba(0,229,255,0.08);padding:7px 10px;border-radius:7px;margin-bottom:8px;">
+                <strong>Ventana en primer plano:</strong> <span id="parentalActiveWindowText" class="mono">Consultando...</span>
+              </div>
+              <div style="font-size:11.5px;color:#94A3B8;margin-bottom:4px;">Programas y Juegos con ventana abierta:</div>
+              <div id="parentalRunningAppsList" style="max-height:195px;overflow-y:auto;border:1px solid rgba(255,255,255,0.06);border-radius:7px;">
+                <div class="lan-empty" style="padding:10px;">Cargando programas abiertos...</div>
+              </div>
+            </div>
+
+            <div class="parental-box">
+              <strong style="font-size:13px;color:#00E5FF;">💬 Enviar Aviso a la Pantalla y Energía</strong>
+              <div style="display:flex;gap:6px;margin-top:8px;">
+                <input type="text" id="parentalScreenMsgInput" class="field-input" placeholder="Ej: Hora de cenar, guarda la partida en 5 minutos" />
+                <button class="btn btn-primary btn-sm" id="btnParentalSendMsg">Enviar Cartel</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                <button class="btn btn-secondary btn-sm" data-p-power="lock">🔒 Bloquear Sesión</button>
+                <button class="btn btn-secondary btn-sm" data-p-power="shutdown_5m">⏱️ Apagar en 5 min</button>
+                <button class="btn btn-ghost btn-sm" data-p-power="cancel_shutdown">Cancelar Apagado</button>
+                <button class="btn btn-danger btn-sm" data-p-power="shutdown_now">⏻ Apagar Ahora</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Internet Pause, Website Filters, Blocked Games & Bedtime -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="parental-box" style="border-color:rgba(16,185,129,0.35);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                  <strong style="font-size:13px;color:#F8FAFC;">🌐 Interruptor de Internet</strong>
+                  <div style="font-size:11px;color:#94A3B8;">Pausa su Internet manteniendo tu conexión de control en red local</div>
+                </div>
+                <button class="btn btn-cyan btn-sm" id="btnToggleParentalInternet">⏸️ Pausar Internet</button>
+              </div>
+            </div>
+
+            <div class="parental-box">
+              <label class="check-label" style="margin-bottom:8px;">
+                <input type="checkbox" id="parentalMasterEnabled" />
+                <span><strong>🛡️ Activar Reglas Automáticas en Segundo Plano</strong></span>
+              </label>
+
+              <div style="font-size:12px;font-weight:700;color:#E2E8F0;margin:6px 0 4px;">Filtros de Páginas Web (Archivo Hosts):</div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <label class="check-label"><input type="checkbox" id="pCatAdults" /> <span>🔞 Bloquear contenido adulto (+18) y apuestas</span></label>
+                <label class="check-label"><input type="checkbox" id="pCatSocial" /> <span>📱 Bloquear Redes Sociales (TikTok, Instagram, X, Twitch)</span></label>
+                <label class="check-label"><input type="checkbox" id="pCatGamesWeb" /> <span>🎮 Bloquear portales de juegos web (Roblox Web, Poki, Friv)</span></label>
+              </div>
+
+              <div style="display:flex;gap:6px;margin-top:8px;">
+                <input type="text" id="pAddDomainInput" class="field-input mono" placeholder="Bloquear otro sitio (ej: youtube.com)" />
+                <button class="btn btn-secondary btn-sm" id="btnParentalAddDomain">+ Sitio</button>
+              </div>
+              <div id="pBlockedDomainsChips" class="chip-list"></div>
+
+              <div style="font-size:12px;font-weight:700;color:#E2E8F0;margin:10px 0 4px;">Juegos / Ejecutables Prohibidos (.exe):</div>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="pAddAppInput" class="field-input mono" placeholder="Ej: RobloxPlayerBeta.exe o LeagueClient.exe" />
+                <button class="btn btn-secondary btn-sm" id="btnParentalAddApp">+ Bloquear</button>
+              </div>
+              <div id="pBlockedAppsChips" class="chip-list"></div>
+
+              <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+                <label class="check-label">
+                  <input type="checkbox" id="pBedtimeEnabled" />
+                  <span><strong>🌙 Horario Nocturno Automático</strong></span>
+                </label>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;">
+                  <span style="font-size:11.5px;">Desde</span>
+                  <input type="time" id="pBedtimeStart" class="field-input mono" value="22:30" style="width:105px;padding:4px 8px;" />
+                  <span style="font-size:11.5px;">hasta</span>
+                  <input type="time" id="pBedtimeEnd" class="field-input mono" value="07:00" style="width:105px;padding:4px 8px;" />
+                  <select id="pBedtimeAction" class="select-input compact">
+                    <option value="pause_net">Pausar Internet</option>
+                    <option value="lock">Bloquear Sesión</option>
+                    <option value="shutdown">Apagar Equipo</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCloseParentalModal">Cerrar</button>
+        <button class="btn btn-primary" id="btnSaveParentalPolicy">💾 Guardar y Aplicar Reglas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Password Required to Exit Protected Resident Agent -->
+  <div class="modal-backdrop hidden" id="protectedExitModal">
+    <div class="modal-card modal-cyan">
+      <div class="modal-head">
+        <div class="modal-icon-warn">🔒</div>
+        <div>
+          <h3>Agente Protegido por Contraseña</h3>
+          <p class="modal-sub">Ingresa la contraseña de Acceso Permanente / Control Parental para cerrar SOSPC por completo</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="protectedExitPassInput" class="field-input mono" placeholder="Contraseña..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCancelProtectedExit">Mantener Activo</button>
+        <button class="btn btn-danger" id="btnConfirmProtectedExit">Desbloquear y Salir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: 1-Click Auto-Updater (GitHub Releases) -->
+  <div class="modal-backdrop hidden" id="updateAppModal">
+    <div class="modal-card modal-cyan" style="width:520px;max-width:94vw;">
+      <div class="modal-head">
+        <div class="modal-icon-cyan">⬆️</div>
+        <div>
+          <h3 id="updModalTitle">Actualización Disponible</h3>
+          <p class="modal-sub" id="updModalSub">Nueva versión oficial de SOSPC.cl</p>
+        </div>
+      </div>
+      <div class="modal-body" style="gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);font-size:12.5px;">
+          <span>Versión actual: <strong class="mono" id="updCurrVer">—</strong></span>
+          <span>Nueva versión: <strong class="mono emerald" id="updNewVer">—</strong></span>
+        </div>
+        <div id="updNotesBox" style="font-size:12px;color:#CBD5E1;background:rgba(7,11,20,0.55);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:10px;max-height:150px;overflow-y:auto;white-space:pre-line;"></div>
+        <div id="updProgressWrap" class="hidden">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94A3B8;margin-bottom:4px;">
+            <span id="updProgressText">Descargando actualización...</span>
+            <strong class="mono emerald" id="updProgressPct">0%</strong>
+          </div>
+          <div class="scan-progress-track">
+            <div class="scan-progress-fill" id="updProgressBar" style="width:0%;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btnCloseUpdModal">Después</button>
+        <button class="btn btn-ghost btn-sm" id="btnOpenUpdReleasePage">Ver en GitHub</button>
+        <button class="btn btn-primary" id="btnApplyAppUpdateNow">⬇️ Descargar y Actualizar Ahora</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
   <script src="remote.js"></script>
   <script src="monitor.js"></script>
   <script src="styler.js"></script>
   <script src="repair.js"></script>
   <script src="cleaner.js"></script>
+  <script src="startup.js"></script>
+  <script src="edition-portal.js"></script>
 </body>
 </html>

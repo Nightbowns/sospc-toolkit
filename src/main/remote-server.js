@@ -55,14 +55,51 @@ function getNetworkProfileCategory() {
   });
 }
 
+function checkWindowsFirewallRules() {
+  return new Promise((resolve) => {
+    execFile(
+      'netsh.exe',
+      ['advfirewall', 'firewall', 'show', 'rule', 'name=SOSPC Toolkit Agent TCP'],
+      { windowsHide: true, timeout: 5000 },
+      (err, stdout) => {
+        if (err || !stdout) {
+          resolve({ configured: false });
+          return;
+        }
+        resolve({ configured: /47819/.test(String(stdout)) });
+      }
+    );
+  });
+}
+
+function ensureWindowsFirewallSilent(port = 47820) {
+  return new Promise((resolve) => {
+    const p = Number(port) || 47820;
+    const tcpPorts = p === 47819 ? '47819,47820' : `47819,${p}`;
+    const cmds = [
+      `netsh advfirewall firewall delete rule name="SOSPC Toolkit Agent TCP" >nul 2>&1`,
+      `netsh advfirewall firewall delete rule name="SOSPC Toolkit Agent UDP" >nul 2>&1`,
+      `netsh advfirewall firewall add rule name="SOSPC Toolkit Agent TCP" dir=in action=allow protocol=TCP localport=${tcpPorts} profile=any >nul 2>&1`,
+      `netsh advfirewall firewall add rule name="SOSPC Toolkit Agent UDP" dir=in action=allow protocol=UDP localport=${CLIENT_PRESENCE_PORT},${CLIENT_INVITE_PORT} profile=any >nul 2>&1`
+    ].join(' & ');
+
+    execFile('cmd.exe', ['/c', cmds], { windowsHide: true, timeout: 12000 }, (err) => {
+      resolve({ configured: !err });
+    });
+  });
+}
+
 function configureWindowsFirewall(port = 47820) {
   return new Promise((resolve, reject) => {
     const p = Number(port) || 47820;
+    const tcpPorts = p === 47819 ? '47819,47820' : `47819,${p}`;
     const cmds = [
       `netsh advfirewall firewall delete rule name="SOSPC Toolkit Remote TCP" >nul 2>&1`,
       `netsh advfirewall firewall delete rule name="SOSPC Toolkit Remote UDP" >nul 2>&1`,
-      `netsh advfirewall firewall add rule name="SOSPC Toolkit Remote TCP" dir=in action=allow protocol=TCP localport=${p} profile=any`,
-      `netsh advfirewall firewall add rule name="SOSPC Toolkit Remote UDP" dir=in action=allow protocol=UDP localport=${CLIENT_PRESENCE_PORT},${CLIENT_INVITE_PORT} profile=any`
+      `netsh advfirewall firewall delete rule name="SOSPC Toolkit Agent TCP" >nul 2>&1`,
+      `netsh advfirewall firewall delete rule name="SOSPC Toolkit Agent UDP" >nul 2>&1`,
+      `netsh advfirewall firewall add rule name="SOSPC Toolkit Agent TCP" dir=in action=allow protocol=TCP localport=${tcpPorts} profile=any`,
+      `netsh advfirewall firewall add rule name="SOSPC Toolkit Agent UDP" dir=in action=allow protocol=UDP localport=${CLIENT_PRESENCE_PORT},${CLIENT_INVITE_PORT} profile=any`
     ].join(' & ');
 
     // Run elevated via Start-Process -Verb RunAs so Windows shows 1 clean UAC prompt
@@ -412,105 +449,124 @@ class RemoteAdminServer {
 
   start({ port = 47820, pin, advertisedIp = '' }) {
     this.stopServerOnly();
-    this.port = Number(port) || 47820;
+    const requestedPort = Number(port) || 47820;
+    this.port = requestedPort;
     this.pin = String(pin || '').trim();
     this.advertisedIp = advertisedIp || '';
 
-    return new Promise((resolve, reject) => {
-      const httpServer = http.createServer((req, res) => this._handleHttpRequest(req, res));
-      const wss = new WebSocketServer({ server: httpServer, maxPayload: 32 * 1024 * 1024 });
+    const tryListen = (candidatePort, retriesLeft) =>
+      new Promise((resolve, reject) => {
+        const httpServer = http.createServer((req, res) => this._handleHttpRequest(req, res));
+        const wss = new WebSocketServer({ server: httpServer, maxPayload: 32 * 1024 * 1024 });
+        wss.on('error', () => {});
 
-      httpServer.once('listening', () => {
-        this.httpServer = httpServer;
-        this.wss = wss;
-        resolve({ listening: true, port: this.port, pin: this.pin });
-      });
+        httpServer.once('listening', () => {
+          const addr = httpServer.address();
+          this.port = typeof addr === 'object' && addr?.port ? addr.port : candidatePort;
+          this.httpServer = httpServer;
+          this.wss = wss;
+          this._attachWssHandlers(wss);
+          resolve({ listening: true, port: this.port, pin: this.pin });
+        });
 
-      httpServer.once('error', (err) => {
-        try { wss.close(); } catch {}
-        try { httpServer.close(); } catch {}
-        reject(new Error(err.code === 'EADDRINUSE'
-          ? `El puerto ${this.port} ya está en uso. Prueba con otro puerto.`
-          : err.message));
-      });
-
-      httpServer.listen(this.port, '0.0.0.0');
-
-      wss.on('connection', (ws, req) => {
-        let authenticated = false;
-        const forwarded = req.headers['x-forwarded-for'];
-        const remoteAddr = (forwarded ? String(forwarded).split(',')[0].trim() : req.socket?.remoteAddress) || 'desconocida';
-
-        const authTimer = setTimeout(() => {
-          if (!authenticated) {
-            try { ws.close(4002, 'Tiempo de autenticación agotado'); } catch {}
-          }
-        }, 8000);
-
-        ws.on('message', (data, isBinary) => {
-          if (!authenticated) {
-            if (isBinary) return;
-            try {
-              const msg = JSON.parse(data.toString('utf8'));
-              if (msg.type === 'auth' && String(msg.pin).trim() === this.pin) {
-                authenticated = true;
-                clearTimeout(authTimer);
-
-                if (this.client && this.client !== ws) {
-                  try { this.client.close(4003, 'Reemplazado por nueva conexión'); } catch {}
-                }
-                this.client = ws;
-
-                ws.send(JSON.stringify({
-                  type: 'auth_ok',
-                  settings: this.settings
-                }));
-
-                this.callbacks.onClientConnected?.({
-                  remoteAddr,
-                  transport: forwarded ? 'internet-tunnel' : 'lan-ws',
-                  hostInfo: msg.hostInfo || {}
-                });
-              } else {
-                ws.send(JSON.stringify({ type: 'auth_fail', reason: 'PIN incorrecto' }));
-                ws.close(4001, 'PIN incorrecto');
-              }
-            } catch {
-              ws.close(4000, 'Mensaje inválido');
-            }
+        httpServer.once('error', (err) => {
+          try { wss.close(); } catch {}
+          try { httpServer.close(); } catch {}
+          if (err.code === 'EADDRINUSE' && retriesLeft > 0) {
+            const nextPort = retriesLeft === 1 ? 0 : candidatePort + 3;
+            resolve(tryListen(nextPort, retriesLeft - 1));
             return;
           }
-
-          if (isBinary) {
-            this.callbacks.onFrame?.(data);
-          } else {
-            try {
-              const msg = JSON.parse(data.toString('utf8'));
-              if (msg.type === 'pong' && msg.ts) {
-                this.callbacks.onLatency?.(Math.max(1, Date.now() - msg.ts));
-              } else if (msg.type === 'chat' && msg.text) {
-                this.callbacks.onChatMessage?.({
-                  sender: 'client',
-                  text: String(msg.text).slice(0, 800),
-                  ts: msg.ts || Date.now()
-                });
-              } else if (msg.type === 'control') {
-                this.callbacks.onControlMessage?.(msg);
-              }
-            } catch {}
-          }
+          reject(
+            new Error(
+              err.code === 'EADDRINUSE'
+                ? `El puerto ${candidatePort} ya está en uso por otra instancia.`
+                : err.message
+            )
+          );
         });
 
-        ws.on('close', () => {
-          clearTimeout(authTimer);
-          if (this.client === ws) {
-            this.client = null;
-            this.callbacks.onClientDisconnected?.();
-          }
-        });
-
-        ws.on('error', () => {});
+        httpServer.listen(candidatePort, '0.0.0.0');
       });
+
+    return tryListen(requestedPort, 3);
+  }
+
+  _attachWssHandlers(wss) {
+    wss.on('connection', (ws, req) => {
+      let authenticated = false;
+      const forwarded = req.headers['x-forwarded-for'];
+      const remoteAddr = (forwarded ? String(forwarded).split(',')[0].trim() : req.socket?.remoteAddress) || 'desconocida';
+
+      const authTimer = setTimeout(() => {
+        if (!authenticated) {
+          try { ws.close(4002, 'Tiempo de autenticación agotado'); } catch {}
+        }
+      }, 8000);
+
+      ws.on('message', (data, isBinary) => {
+        if (!authenticated) {
+          if (isBinary) return;
+          try {
+            const msg = JSON.parse(data.toString('utf8'));
+            if (msg.type === 'auth' && String(msg.pin).trim() === this.pin) {
+              authenticated = true;
+              clearTimeout(authTimer);
+
+              if (this.client && this.client !== ws) {
+                try { this.client.close(4003, 'Reemplazado por nueva conexión'); } catch {}
+              }
+              this.client = ws;
+
+              ws.send(JSON.stringify({
+                type: 'auth_ok',
+                settings: this.settings
+              }));
+
+              this.callbacks.onClientConnected?.({
+                remoteAddr,
+                transport: forwarded ? 'internet-tunnel' : 'lan-ws',
+                hostInfo: msg.hostInfo || {}
+              });
+            } else {
+              ws.send(JSON.stringify({ type: 'auth_fail', reason: 'PIN incorrecto' }));
+              ws.close(4001, 'PIN incorrecto');
+            }
+          } catch {
+            ws.close(4000, 'Mensaje inválido');
+          }
+          return;
+        }
+
+        if (isBinary) {
+          this.callbacks.onFrame?.(data);
+        } else {
+          try {
+            const msg = JSON.parse(data.toString('utf8'));
+            if (msg.type === 'pong' && msg.ts) {
+              this.callbacks.onLatency?.(Math.max(1, Date.now() - msg.ts));
+            } else if (msg.type === 'chat' && msg.text) {
+              this.callbacks.onChatMessage?.({
+                sender: 'client',
+                text: String(msg.text).slice(0, 800),
+                ts: msg.ts || Date.now()
+              });
+            } else if (msg.type === 'control') {
+              this.callbacks.onControlMessage?.(msg);
+            }
+          } catch {}
+        }
+      });
+
+      ws.on('close', () => {
+        clearTimeout(authTimer);
+        if (this.client === ws) {
+          this.client = null;
+          this.callbacks.onClientDisconnected?.();
+        }
+      });
+
+      ws.on('error', () => {});
     });
   }
 
@@ -647,7 +703,10 @@ class ClientLanPresence {
 }
 
 module.exports = {
+  getActiveLanInterfaces,
   getNetworkInfo,
+  checkWindowsFirewallRules,
+  ensureWindowsFirewallSilent,
   configureWindowsFirewall,
   RemoteAdminServer,
   ClientLanPresence

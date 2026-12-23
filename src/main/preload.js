@@ -6,7 +6,8 @@ contextBridge.exposeInMainWorld('sospc', {
   maximize: () => ipcRenderer.send('window:maximize'),
   close: () => ipcRenderer.send('window:close'),
 
-  // System & Drives
+  // System, Edition & Drives
+  getEdition: () => ipcRenderer.invoke('app:getEdition'),
   getDrives: () => ipcRenderer.invoke('system:getDrives'),
   getSystemSummary: () => ipcRenderer.invoke('system:getSummary'),
   getLiveTelemetry: () => ipcRenderer.invoke('monitor:live'),
@@ -77,9 +78,11 @@ contextBridge.exposeInMainWorld('sospc', {
   getProcesses: () => ipcRenderer.invoke('processes:list'),
   killProcess: (pid, name) => ipcRenderer.invoke('processes:kill', { pid, name }),
 
-  // Installed Apps
+  // Installed Apps & Startup Manager
   getInstalledApps: () => ipcRenderer.invoke('apps:list'),
   uninstallApp: (uninstallString) => ipcRenderer.invoke('apps:uninstall', uninstallString),
+  getStartupItems: () => ipcRenderer.invoke('startup:list'),
+  toggleStartupItem: (opts) => ipcRenderer.invoke('startup:toggle', opts),
 
   // Free AI Analyzer
   getAiConfig: () => ipcRenderer.invoke('ai:getConfig'),
@@ -122,6 +125,7 @@ contextBridge.exposeInMainWorld('sospc', {
   remoteStartClientPresence: () => ipcRenderer.invoke('remote:startClientPresence'),
   remoteStopClientPresence: () => ipcRenderer.invoke('remote:stopClientPresence'),
   remoteConfigureFirewall: (port) => ipcRenderer.invoke('remote:configureFirewall', port),
+  remoteCheckFirewall: () => ipcRenderer.invoke('remote:checkFirewall'),
   remoteAdminHasPassword: () => ipcRenderer.invoke('remote:adminHasPassword'),
   remoteAdminLogin: (password) => ipcRenderer.invoke('remote:adminLogin', password),
   remoteAdminChangePassword: (payload) => ipcRenderer.invoke('remote:adminChangePassword', payload),
@@ -144,10 +148,18 @@ contextBridge.exposeInMainWorld('sospc', {
   remoteWanListWaiting: (baseUrl = '') => ipcRenderer.invoke('remote:wanListWaiting', baseUrl),
   remoteWanClaimRoom: (payload, baseUrl = '') =>
     ipcRenderer.invoke('remote:wanClaimRoom', { payload, baseUrl }),
-  remoteWanSendSignal: (payload, baseUrl = '') =>
-    ipcRenderer.invoke('remote:wanSendSignal', { payload, baseUrl }),
-  remoteWanPollSignal: (payload, baseUrl = '') =>
-    ipcRenderer.invoke('remote:wanPollSignal', { payload, baseUrl }),
+  remoteWanSendSignal: (arg1, baseUrl = '') => {
+    if (arg1 && typeof arg1 === 'object' && arg1.payload && 'code' in arg1.payload && !('code' in arg1)) {
+      return ipcRenderer.invoke('remote:wanSendSignal', { payload: arg1.payload, baseUrl: arg1.baseUrl || baseUrl });
+    }
+    return ipcRenderer.invoke('remote:wanSendSignal', { payload: arg1, baseUrl });
+  },
+  remoteWanPollSignal: (arg1, baseUrl = '') => {
+    if (arg1 && typeof arg1 === 'object' && arg1.payload && 'code' in arg1.payload && !('code' in arg1)) {
+      return ipcRenderer.invoke('remote:wanPollSignal', { payload: arg1.payload, baseUrl: arg1.baseUrl || baseUrl });
+    }
+    return ipcRenderer.invoke('remote:wanPollSignal', { payload: arg1, baseUrl });
+  },
   remoteWanPublishTunnel: (payload) => ipcRenderer.invoke('remote:wanPublishTunnel', payload),
 
   remoteSendControl: (payload) => ipcRenderer.invoke('remote:sendControl', payload),
@@ -172,6 +184,86 @@ contextBridge.exposeInMainWorld('sospc', {
   remoteGetPrivilegeStatus: () => ipcRenderer.invoke('remote:getPrivilegeStatus'),
   remoteElevateAndReconnect: (payload) => ipcRenderer.invoke('remote:elevateAndReconnect', payload),
   remoteConsumeAutoReconnect: () => ipcRenderer.invoke('remote:consumeAutoReconnect'),
+
+  // Permanent Device Agent (AnyDesk-style 9-digit ID, Unattended Access, Resident Tray & Full Rust LAN Scan)
+  agentGetStatus: () => ipcRenderer.invoke('agent:getStatus'),
+  agentConfigure: (opts) => ipcRenderer.invoke('agent:configure', opts),
+  agentGetPeers: () => ipcRenderer.invoke('agent:getPeers'),
+  agentSavePeer: (peer) => ipcRenderer.invoke('agent:savePeer', peer),
+  agentRemovePeer: (deviceId) => ipcRenderer.invoke('agent:removePeer', deviceId),
+  agentBuildProof: (opts) => ipcRenderer.invoke('agent:buildProof', opts),
+  agentResolveInteractive: (opts) => ipcRenderer.invoke('agent:resolveInteractive', opts),
+  agentSendFrame: (buf) => ipcRenderer.send('agent:sendFrame', buf),
+  agentSendPacket: (pkt) => ipcRenderer.invoke('agent:sendPacket', pkt),
+  agentInstallResident: () => ipcRenderer.invoke('agent:installResident'),
+  agentUninstallResident: (password) => ipcRenderer.invoke('agent:uninstallResident', password),
+  agentConfirmProtectedExit: (password) => ipcRenderer.invoke('agent:confirmProtectedExit', password),
+  lanScanFullNetwork: (optionalIp) => ipcRenderer.invoke('lan:scanFullNetwork', optionalIp),
+
+  parentalGetLocalPolicy: () => ipcRenderer.invoke('parental:getLocalPolicy'),
+  parentalUpdateLocalPolicy: (patch) => ipcRenderer.invoke('parental:updateLocalPolicy', patch),
+  parentalRemoteRpc: (opts) => ipcRenderer.invoke('parental:remoteRpc', opts),
+
+  // Optional Client Account & Service Reports (sospc.cl)
+  accountGetSession: () => ipcRenderer.invoke('account:getSession'),
+  accountLogin: (creds) => ipcRenderer.invoke('account:login', creds),
+  accountGetPortal: () => ipcRenderer.invoke('account:getPortal'),
+  accountLogout: () => ipcRenderer.invoke('account:logout'),
+  accountAdminListClients: () => ipcRenderer.invoke('account:adminListClients'),
+  accountAdminSaveClient: (payload) => ipcRenderer.invoke('account:adminSaveClient', payload),
+  accountAdminGetClientDetail: (clientId) => ipcRenderer.invoke('account:adminGetClientDetail', clientId),
+  accountAdminAddRecord: (payload) => ipcRenderer.invoke('account:adminAddRecord', payload),
+  accountAdminDeleteRecord: (recordId) => ipcRenderer.invoke('account:adminDeleteRecord', recordId),
+
+  // 1-Click Auto-Updater (GitHub Releases)
+  updaterCheck: () => ipcRenderer.invoke('updater:check'),
+  updaterDownloadAndApply: (opts) => ipcRenderer.invoke('updater:downloadAndApply', opts),
+  onUpdaterProgress: (cb) => {
+    const h = (_, prog) => cb(prog);
+    ipcRenderer.on('updater:progress', h);
+    return () => ipcRenderer.removeListener('updater:progress', h);
+  },
+
+  onAgentPeersChanged: (cb) => {
+    const h = (_, peers) => cb(peers);
+    ipcRenderer.on('agent:peersChanged', h);
+    return () => ipcRenderer.removeListener('agent:peersChanged', h);
+  },
+  onAgentStateChanged: (cb) => {
+    const h = (_, st) => cb(st);
+    ipcRenderer.on('agent:stateChanged', h);
+    return () => ipcRenderer.removeListener('agent:stateChanged', h);
+  },
+  onAgentStartStreaming: (cb) => {
+    const h = (_, opts) => cb(opts);
+    ipcRenderer.on('agent:startStreaming', h);
+    return () => ipcRenderer.removeListener('agent:startStreaming', h);
+  },
+  onAgentStopStreaming: (cb) => {
+    const h = () => cb();
+    ipcRenderer.on('agent:stopStreaming', h);
+    return () => ipcRenderer.removeListener('agent:stopStreaming', h);
+  },
+  onAgentControllerPacket: (cb) => {
+    const h = (_, msg) => cb(msg);
+    ipcRenderer.on('agent:controllerPacket', h);
+    return () => ipcRenderer.removeListener('agent:controllerPacket', h);
+  },
+  onAgentInteractiveRequest: (cb) => {
+    const h = (_, req) => cb(req);
+    ipcRenderer.on('agent:interactiveRequest', h);
+    return () => ipcRenderer.removeListener('agent:interactiveRequest', h);
+  },
+  onAgentRequestProtectedExit: (cb) => {
+    const h = () => cb();
+    ipcRenderer.on('agent:requestProtectedExit', h);
+    return () => ipcRenderer.removeListener('agent:requestProtectedExit', h);
+  },
+  onNavigateView: (cb) => {
+    const h = (_, viewName) => cb(viewName);
+    ipcRenderer.on('app:navigateView', h);
+    return () => ipcRenderer.removeListener('app:navigateView', h);
+  },
 
   onRemoteAdminLanPeers: (cb) => {
     const h = (_, peers) => cb(peers);

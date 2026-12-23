@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sospc_core::input::{execute_input_command, init_dpi_awareness, InputCommand};
+use sospc_core::lan::scan_lan_subnet;
 use sospc_core::scanner::{ProgressEvent, ScanSession, SummaryPayload};
 use std::env;
 use std::io::{self, BufRead, Write};
@@ -204,6 +205,24 @@ fn main() {
                             .to_string(),
                     },
                 );
+                std::process::exit(1);
+            }
+        }
+        Some("lan-scan") => {
+            if let Some(local_ip) = args.next() {
+                match scan_lan_subnet(&local_ip) {
+                    Ok(report) => {
+                        if let Ok(json) = serde_json::to_string(&report) {
+                            println!("{}", json);
+                        }
+                    }
+                    Err(err_msg) => {
+                        eprintln!("{}", err_msg);
+                        std::process::exit(1);
+                    }
+                }
+            } else {
+                eprintln!("Falta IP local (sospc-native lan-scan <ip>)");
                 std::process::exit(1);
             }
         }

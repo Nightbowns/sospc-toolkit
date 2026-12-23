@@ -4,6 +4,22 @@ const https = require('https');
 const dns = require('dns');
 const { spawn } = require('child_process');
 
+function parseJsonBomSafe(rawText) {
+  if (!rawText) return null;
+  const clean = String(rawText).replace(/^\uFEFF/, '').trim();
+  const objIdx = clean.indexOf('{');
+  const arrIdx = clean.indexOf('[');
+  let start = -1;
+  if (objIdx >= 0 && arrIdx >= 0) start = Math.min(objIdx, arrIdx);
+  else start = Math.max(objIdx, arrIdx);
+  if (start === -1) return null;
+  try {
+    return JSON.parse(clean.slice(start));
+  } catch {
+    return null;
+  }
+}
+
 const DEFAULT_REMOTE_CLOUD_CONFIG = {
   signalApiUrl: 'https://sospc.cl/api/toolkit-remote.php',
   adminToken: process.env.SOSPC_ADMIN_TOKEN || '',
@@ -298,10 +314,13 @@ class RemoteSignalClient {
   loadConfig() {
     try {
       if (fs.existsSync(this.configPath)) {
-        return {
-          ...DEFAULT_REMOTE_CLOUD_CONFIG,
-          ...JSON.parse(fs.readFileSync(this.configPath, 'utf8'))
-        };
+        const parsed = parseJsonBomSafe(fs.readFileSync(this.configPath, 'utf8'));
+        if (parsed && typeof parsed === 'object') {
+          return {
+            ...DEFAULT_REMOTE_CLOUD_CONFIG,
+            ...parsed
+          };
+        }
       }
     } catch {}
     return { ...DEFAULT_REMOTE_CLOUD_CONFIG };
@@ -355,7 +374,8 @@ class RemoteSignalClient {
           signal: AbortSignal.timeout(8000)
         });
 
-        const data = await res.json().catch(() => null);
+        const rawText = await res.text().catch(() => '');
+        const data = parseJsonBomSafe(rawText);
         if (!res.ok) {
           throw new Error(data?.error || `HTTP ${res.status}`);
         }

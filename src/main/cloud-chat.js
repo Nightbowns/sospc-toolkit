@@ -18,7 +18,8 @@ class CloudChatClient {
   loadConfig() {
     try {
       if (fs.existsSync(this.configPath)) {
-        return { ...DEFAULT_CLOUD_CONFIG, ...JSON.parse(fs.readFileSync(this.configPath, 'utf8')) };
+        const raw = fs.readFileSync(this.configPath, 'utf8').replace(/^\uFEFF/, '').trim();
+        return { ...DEFAULT_CLOUD_CONFIG, ...JSON.parse(raw) };
       }
     } catch {}
     return { ...DEFAULT_CLOUD_CONFIG };
@@ -56,10 +57,19 @@ class CloudChatClient {
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(8000)
     });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+    const rawText = await res.text().catch(() => '');
+    const clean = String(rawText).replace(/^\uFEFF/, '').trim();
+    const idx = clean.indexOf('{');
+    let parsed = null;
+    if (idx >= 0) {
+      try {
+        parsed = JSON.parse(clean.slice(idx));
+      } catch {}
     }
-    return res.json();
+    if (!res.ok) {
+      throw new Error(parsed?.error || `HTTP ${res.status}`);
+    }
+    return parsed;
   }
 
   async getStatus() {
