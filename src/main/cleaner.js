@@ -630,6 +630,44 @@ function pruneDockerSafe() {
   });
 }
 
+function stopEdgeUpdateLocks() {
+  return new Promise((resolve) => {
+    const ps =
+      `Stop-Service -Name edgeupdate,edgeupdatem,gupdate,gupdatem -Force -ErrorAction SilentlyContinue; ` +
+      `Stop-Process -Name MicrosoftEdgeUpdate,GoogleUpdate -Force -ErrorAction SilentlyContinue`;
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+      { windowsHide: true, timeout: 10000 },
+      () => resolve()
+    );
+  });
+}
+
+function stopWinUpdateServices() {
+  return new Promise((resolve) => {
+    const ps = `Stop-Service -Name wuauserv,bits,DoSvc -Force -ErrorAction SilentlyContinue`;
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+      { windowsHide: true, timeout: 15000 },
+      () => resolve()
+    );
+  });
+}
+
+function startWinUpdateServices() {
+  return new Promise((resolve) => {
+    const ps = `Start-Service -Name wuauserv -ErrorAction SilentlyContinue`;
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+      { windowsHide: true, timeout: 10000 },
+      () => resolve()
+    );
+  });
+}
+
 async function cleanSelectedCategories(selectedIds = [], onProgress) {
   const targets = getCleanerTargets().filter((t) => selectedIds.includes(t.id));
   let totalFreed = 0;
@@ -637,76 +675,96 @@ async function cleanSelectedCategories(selectedIds = [], onProgress) {
   let totalSkipped = 0;
   const details = [];
 
-  for (let i = 0; i < targets.length; i++) {
-    const t = targets[i];
-    onProgress?.({
-      index: i + 1,
-      total: targets.length,
-      title: t.title
-    });
+  const needsWinUpdateStop = targets.some(
+    (t) => t.id === 'win-update-cache' || t.id === 'win-delivery-opt'
+  );
+  const needsEdgeUpdateStop = targets.some((t) => t.id === 'win-browser-update-installers');
 
-    if (t.special === 'recycle-bin') {
-      const before = await measureRecycleBin();
-      await emptyRecycleBin();
-      totalFreed += before.bytes;
-      totalDeleted += before.files;
-      details.push({ id: t.id, title: t.title, freedBytes: before.bytes });
-      continue;
-    }
+  if (needsEdgeUpdateStop) {
+    onProgress?.({ index: 0, total: targets.length, title: 'Liberando bloqueo de EdgeUpdate / ChromeUpdate...' });
+    await stopEdgeUpdateLocks();
+  }
+  if (needsWinUpdateStop) {
+    onProgress?.({ index: 0, total: targets.length, title: 'Pausando Windows Update temporalmente...' });
+    await stopWinUpdateServices();
+  }
 
-    if (t.special === 'docker') {
-      const before = await measureDockerReclaimable();
-      if (before.available) {
-        await pruneDockerSafe();
-        const after = await measureDockerReclaimable();
-        const diff = Math.max(0, before.bytes - after.bytes);
-        totalFreed += diff;
-        details.push({ id: t.id, title: t.title, freedBytes: diff });
+  try {
+    for (let i = 0; i < targets.length; i++) {
+      const t = targets[i];
+      onProgress?.({
+        index: i + 1,
+        total: targets.length,
+        title: t.title
+      });
+
+      if (t.special === 'recycle-bin') {
+        const before = await measureRecycleBin();
+        await emptyRecycleBin();
+        totalFreed += before.bytes;
+        totalDeleted += before.files;
+        details.push({ id: t.id, title: t.title, freedBytes: before.bytes });
+        continue;
       }
-      continue;
-    }
 
-    if (t.special === 'thumbcache') {
+      if (t.special === 'docker') {
+        const before = await measureDockerReclaimable();
+        if (before.available) {
+          await pruneDockerSafe();
+          const after = await measureDockerReclaimable();
+          const diff = Math.max(0, before.bytes - after.bytes);
+          totalFreed += diff;
+          details.push({ id: t.id, title: t.title, freedBytes: diff });
+        }
+        continue;
+      }
+
+      if (t.special === 'thumbcache') {
+        let itemFreed = 0;
+        for (const p of t.paths) {
+          const res = await cleanThumbCache(p);
+          itemFreed += res.freedBytes;
+          totalDeleted += res.deletedCount;
+          totalSkipped += res.skippedCount;
+        }
+        totalFreed += itemFreed;
+        details.push({ id: t.id, title: t.title, freedBytes: itemFreed });
+        continue;
+      }
+
+      if (t.special === 'downloads-installers') {
+        let itemFreed = 0;
+        for (const p of t.paths) {
+          const res = await cleanDownloadsInstallers(p);
+          itemFreed += res.freedBytes;
+          totalDeleted += res.deletedCount;
+          totalSkipped += res.skippedCount;
+        }
+        totalFreed += itemFreed;
+        details.push({ id: t.id, title: t.title, freedBytes: itemFreed });
+        continue;
+      }
+
+      if (t.special === 'winsxs') {
+        await runDismWinSxSCleanup();
+        details.push({ id: t.id, title: t.title, freedBytes: 0 });
+        continue;
+      }
+
       let itemFreed = 0;
       for (const p of t.paths) {
-        const res = await cleanThumbCache(p);
+        const res = await cleanDirectoryContents(p);
         itemFreed += res.freedBytes;
         totalDeleted += res.deletedCount;
         totalSkipped += res.skippedCount;
       }
       totalFreed += itemFreed;
       details.push({ id: t.id, title: t.title, freedBytes: itemFreed });
-      continue;
     }
-
-    if (t.special === 'downloads-installers') {
-      let itemFreed = 0;
-      for (const p of t.paths) {
-        const res = await cleanDownloadsInstallers(p);
-        itemFreed += res.freedBytes;
-        totalDeleted += res.deletedCount;
-        totalSkipped += res.skippedCount;
-      }
-      totalFreed += itemFreed;
-      details.push({ id: t.id, title: t.title, freedBytes: itemFreed });
-      continue;
+  } finally {
+    if (needsWinUpdateStop) {
+      await startWinUpdateServices();
     }
-
-    if (t.special === 'winsxs') {
-      await runDismWinSxSCleanup();
-      details.push({ id: t.id, title: t.title, freedBytes: 0 });
-      continue;
-    }
-
-    let itemFreed = 0;
-    for (const p of t.paths) {
-      const res = await cleanDirectoryContents(p);
-      itemFreed += res.freedBytes;
-      totalDeleted += res.deletedCount;
-      totalSkipped += res.skippedCount;
-    }
-    totalFreed += itemFreed;
-    details.push({ id: t.id, title: t.title, freedBytes: itemFreed });
   }
 
   return {

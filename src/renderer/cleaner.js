@@ -36,7 +36,25 @@
 
   let items = [];
   let hibernationState = { enabled: false, sizeBytes: 0 };
+  let cleanerIsAdmin = false;
   const selectedIds = new Set();
+
+  async function refreshCleanerAdminBtn() {
+    try {
+      const st = await window.sospc.remoteGetPrivilegeStatus();
+      cleanerIsAdmin = Boolean(st?.isAdmin);
+      $('btnCleanerRelaunchAdmin')?.classList.toggle('hidden', cleanerIsAdmin);
+    } catch {}
+  }
+
+  $('btnCleanerRelaunchAdmin')?.addEventListener('click', async () => {
+    try {
+      toast('Acepta el aviso de Administrador (UAC) para limpiar carpetas protegidas del sistema...', 'info');
+      await window.sospc.relaunchAsAdmin();
+    } catch (err) {
+      toast(err.message || 'No se pudo abrir como Administrador.', 'error');
+    }
+  });
 
   function renderHibernationBtn() {
     const btn = $('btnToggleHibernation');
@@ -232,7 +250,21 @@
     try {
       const res = await window.sospc.cleanerClean(Array.from(selectedIds));
       sessionFreedBytes += res.totalFreed || 0;
-      toast(`¡Limpieza completada! Liberados ${formatBytes(res.totalFreed)} (${res.totalDeleted.toLocaleString('es-CL')} archivos).`, 'success');
+      if ((res.totalFreed || 0) === 0 && (res.totalSkipped || 0) > 0) {
+        toast(
+          cleanerIsAdmin
+            ? `Windows mantuvo bloqueados ${res.totalSkipped} elemento(s) en uso. Cierra Edge/Chrome e intenta de nuevo.`
+            : `No se pudieron borrar ${res.totalSkipped} carpeta(s) protegidas del sistema (EdgeUpdate / Windows). Pulsa "🛡️ Relanzar como Admin" arriba.`,
+          'error'
+        );
+      } else {
+        toast(
+          `¡Limpieza completada! Liberados ${formatBytes(res.totalFreed)} (${res.totalDeleted.toLocaleString('es-CL')} archivos)${
+            res.totalSkipped > 0 && !cleanerIsAdmin ? ' — pulsa 🛡️ Relanzar como Admin para limpiar lo del sistema.' : '.'
+          }`,
+          'success'
+        );
+      }
     } catch (err) {
       toast(err.message || 'Ocurrió un error durante la limpieza.', 'error');
     } finally {
@@ -249,7 +281,9 @@
   const navBtn = document.querySelector('.nav-item[data-view="cleaner"]');
   if (navBtn) {
     navBtn.addEventListener('click', () => {
+      refreshCleanerAdminBtn();
       if (!initialized) runScan();
     });
   }
+  refreshCleanerAdminBtn();
 })();
