@@ -1,8 +1,8 @@
-# 🛠️ SOSPC.cl Toolkit (`v3.4.0-beta`)
+# 🛠️ SOSPC.cl Toolkit (`v3.4.1-beta`)
 
 > **Suite técnica y asistencia remota para Windows 10 y Windows 11 (x64)** — desarrollada en Chile por **[SOSPC.cl](https://sospc.cl)** con arquitectura híbrida **Electron + Motor Nativo en Rust 🦀**.
 
-[![Versión](https://img.shields.io/badge/Versión-3.4.0--beta-10B981?style=for-the-badge)](https://sospc.cl)
+[![Versión](https://img.shields.io/badge/Versión-3.4.1--beta-10B981?style=for-the-badge)](https://sospc.cl)
 [![Plataforma](https://img.shields.io/badge/Windows-10%20%7C%2011%20(64--bit)-00E5FF?style=for-the-badge&logo=windows)](https://sospc.cl)
 [![Motor Nativo](https://img.shields.io/badge/Motor%20Nativo-Rust%201.100-F97316?style=for-the-badge&logo=rust)](./rust)
 [![Licencia](https://img.shields.io/badge/Licencia-MIT%20Open%20Source-3B82F6?style=for-the-badge)](./LICENSE)
@@ -11,12 +11,12 @@
 
 ## ✨ Arquitectura Dual (Un solo código base → 2 ediciones claras + Modo Taller Remoto + Actualizador 1-Clic)
 
-A partir de `v3.4.0-beta`, el proyecto compila **dos ediciones independientes** desde el mismo código fuente, con **Modo Taller desbloqueable por el técnico durante la sesión remota**, **19 módulos de limpieza profunda + interruptor de Hibernación**, **Personalización de Pantalla de Cuentas (Lock Screen)**, **Gestor de Inicio de Windows + IA**, interfaz adaptable a monitores **1024×768** y **actualizador automático en 1 clic**:
+A partir de `v3.4.1-beta`, el proyecto compila **dos ediciones independientes** desde el mismo código fuente, con **Modo Taller desbloqueable por el técnico durante la sesión remota**, **21 módulos de limpieza profunda (incluyendo instaladores sobrantes de Edge/Chrome Update, Descargas `.exe/.msi` e interruptor de Hibernación)**, **Personalización de Pantalla de Cuentas (Lock Screen)**, **Gestor de Inicio de Windows**, interfaz limpia ordenada de lo más simple a lo más técnico adaptable a monitores **1024×768** y **actualizador automático en 1 clic**:
 
 | Edición | Ejecutable | Pensada para | Qué incluye |
 | :--- | :--- | :--- | :--- |
-| 🟢 **SOSPC Asistencia** *(Pública)* | `SOSPC-Asistencia-Portable-3.4.0-beta.exe` | **Clientes** que descargan desde `sospc.cl` | Abre directo en **Soporte Remoto en 3 pasos**, **Diagnóstico Rápido 1-Clic**, **Mi Historial SOSPC** *(login opcional)* y **Actualización 1-Clic**. Sus herramientas de taller permanecen ocultas hasta que tu técnico las active durante el soporte (y se vuelven a ocultar al desconectar). |
-| 🛡️ **SOSPC Master** *(Técnica / Red Local)* | `SOSPC-Master-Setup-3.4.0-beta.exe` / `SOSPC-Master-Portable-3.4.0-beta.exe` | **Técnicos y administración de equipos propios** | Suite completa (Instalador `Setup.exe` en `Program Files` o Portable para pendrive): 19 limpiadores profundos + Hibernación, Lock Screen Styler, Inicio de Windows + IA, Soporte Remoto LAN + Internet + botón **🧰 Modo Taller allá**, Control Parental y **Clientes e Informes**. |
+| 🟢 **SOSPC Asistencia** *(Pública)* | `SOSPC-Asistencia-Portable-3.4.1-beta.exe` | **Clientes** que descargan desde `sospc.cl` | Abre directo en **Soporte Remoto en 3 pasos**, **Diagnóstico Rápido 1-Clic**, **Mi Historial SOSPC** *(login opcional)* y **Actualización 1-Clic**. Sus herramientas de taller permanecen ocultas hasta que tu técnico las active durante el soporte (y se vuelven a ocultar al desconectar). |
+| 🛡️ **SOSPC Master** *(Técnica / Red Local)* | `SOSPC-Master-Setup-3.4.1-beta.exe` / `SOSPC-Master-Portable-3.4.1-beta.exe` | **Técnicos y administración de equipos propios** | Suite completa (Instalador `Setup.exe` en `Program Files` o Portable para pendrive): 21 limpiadores profundos + Hibernación, Lock Screen Styler, Inicio de Windows, Soporte Remoto LAN + Internet + botón **🧰 Modo Taller allá**, Control Parental con guía paso a paso y **Clientes e Informes**. |
 
 ---
 
@@ -60,7 +60,7 @@ Ejecución guiada en tiempo real de herramientas oficiales de Microsoft (`SFC /s
 
 ---
 
-## 🛡️ Aviso de Fase Beta (Windows SmartScreen) y Huellas `SHA-256` (`v3.4.0-beta`)
+## 🛡️ Aviso de Fase Beta (Windows SmartScreen) y Huellas `SHA-256` (`v3.4.1-beta`)
 
 Al tratarse de una **Beta gratuita y de código abierto** sin certificado comercial EV de Microsoft, la primera vez que abras el `.exe` descargado es normal que Windows muestre **Windows SmartScreen**:
 
@@ -68,14 +68,14 @@ Al tratarse de una **Beta gratuita y de código abierto** sin certificado comerc
 2. Verifica la huella `SHA-256` abajo con PowerShell y presiona **«Ejecutar de todas formas»** (*Run anyway*).
 
 ```powershell
-Get-FileHash .\SOSPC-Asistencia-Portable-3.4.0-beta.exe -Algorithm SHA256
+Get-FileHash .\SOSPC-Asistencia-Portable-3.4.1-beta.exe -Algorithm SHA256
 ```
 
-| Archivo (`v3.4.0-beta`) | Tamaño | Huella `SHA-256` |
+| Archivo (`v3.4.1-beta`) | Tamaño | Huella `SHA-256` |
 | :--- | :---: | :--- |
-| `SOSPC-Asistencia-Portable-3.4.0-beta.exe` *(Pública Clientes)* | `75.3 MB` | `E5B2CA74A8556504431360DE856B13DD1270BE9A9371DE855CCB2AF8DDED803C` |
-| `SOSPC-Master-Portable-3.4.0-beta.exe` *(Suite Técnica Portable)* | `75.3 MB` | `DA2769ABDA5029249269A059D834A1DD2AA2EE0D83DC51C519E9362787605313` |
-| `SOSPC-Master-Setup-3.4.0-beta.exe` *(Instalador Windows Master)* | `82.6 MB` | `4467098B14D0DD71BB717C551E3BE1B25996B58959EA264E33369477A30CB6E8` |
+| `SOSPC-Asistencia-Portable-3.4.1-beta.exe` *(Pública Clientes)* | `75.3 MB` | `513FF8DF0FC530787C1B01F0D532D6CB845D5C80D5820DFD16BA5268FB1C01EA` |
+| `SOSPC-Master-Portable-3.4.1-beta.exe` *(Suite Técnica Portable)* | `75.3 MB` | `6796944D628A010DBC997B0C210803A7ABE6CC235B4D03C3D1B1A1604532CDEE` |
+| `SOSPC-Master-Setup-3.4.1-beta.exe` *(Instalador Windows Master)* | `82.6 MB` | `D7B83B12744CC86D9D0560A67A1331EE5E7F0A6FE432F01BD1D3FEEC58D9F7D4` |
 
 ---
 
@@ -111,9 +111,9 @@ npm start
 npm run start:client
 
 # 4. Compilar ejecutables en dist/
-npm run build:client      # SOSPC-Asistencia-Portable-3.4.0-beta.exe (Pública)
-npm run build:master      # SOSPC-Master-Portable-3.4.0-beta.exe (Técnico Portable)
-npm run build:installer   # SOSPC-Master-Setup-3.4.0-beta.exe (Instalador Windows Master)
+npm run build:client      # SOSPC-Asistencia-Portable-3.4.1-beta.exe (Pública)
+npm run build:master      # SOSPC-Master-Portable-3.4.1-beta.exe (Técnico Portable)
+npm run build:installer   # SOSPC-Master-Setup-3.4.1-beta.exe (Instalador Windows Master)
 npm run build:all         # Compila las 3 versiones de una sola vez
 ```
 

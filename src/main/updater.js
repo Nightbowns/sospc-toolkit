@@ -3,6 +3,7 @@ const os = require('os');
 const path = require('path');
 const https = require('https');
 const { spawn } = require('child_process');
+const { shell } = require('electron');
 
 const GITHUB_REPO = 'Nightbowns/sospc-toolkit';
 const LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
@@ -208,13 +209,19 @@ class AppUpdater {
       const isSetupInstaller = /setup/i.test(safeName);
 
       if (isSetupInstaller || !this.isPortable || !this.portableExePath) {
-        // Launch Setup.exe (or downloaded exe directly) and close current app
-        const child = spawn(destFile, [], {
-          detached: true,
-          stdio: 'ignore'
-        });
-        child.unref();
-        setTimeout(() => onQuitRequested?.(), 500);
+        // Use ShellExecute (shell.openPath) so Windows cleanly triggers UAC for Setup.exe (avoids EACCES from CreateProcess!)
+        const openErr = await shell.openPath(destFile);
+        if (openErr) {
+          const ps = `Start-Process -FilePath '${destFile.replace(/'/g, "''")}' -Verb RunAs`;
+          const elev = spawn(
+            'powershell.exe',
+            ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+            { detached: true, windowsHide: true, stdio: 'ignore' }
+          );
+          elev.on('error', () => {});
+          elev.unref();
+        }
+        setTimeout(() => onQuitRequested?.(), 600);
         return { launched: true, mode: isSetupInstaller ? 'installer' : 'direct', filePath: destFile };
       }
 

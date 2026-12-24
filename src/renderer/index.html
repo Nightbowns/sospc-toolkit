@@ -44,24 +44,53 @@
       </div>
 
       <nav class="nav-menu">
-        <div class="nav-section-label" id="navPrimarySectionLabel">HERRAMIENTAS ACTIVAS</div>
+        <!-- CLIENT EDITION TOP ITEMS -->
+        <div class="nav-section-label client-only" id="navPrimarySectionLabel">ASISTENCIA SOSPC.CL</div>
 
-        <!-- WORKSHOP TOOLS (Always visible in Master; unlocked on-demand by Technician in Client Edition!) -->
+        <!-- GROUP 1: SIMPLE & FAST (Top priority for everyday maintenance) -->
+        <div class="nav-section-label tech-tool">MANTENCIÓN RÁPIDA</div>
+
+        <button class="nav-item tech-tool" data-view="cleaner">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
+          </svg>
+          <span>Limpieza Rápida</span>
+        </button>
+
         <button class="nav-item tech-tool active" data-view="disk">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 3v9l6.36 6.36"/>
           </svg>
           <span>Analizador de Disco</span>
-          <span class="nav-pill ai-pill">IA</span>
         </button>
 
-        <button class="nav-item tech-tool" data-view="processes">
+        <button class="nav-item tech-tool" data-view="system">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M4 19h16M4 15l4-5 4 3 4-6 4 4"/>
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
           </svg>
-          <span>Procesos</span>
-          <span class="nav-pill ai-pill">IA</span>
+          <span>Monitor y Salud SMART</span>
+        </button>
+
+        <button class="nav-item tech-tool" data-view="styler">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="13.5" cy="6.5" r="1.5"/>
+            <circle cx="17.5" cy="10.5" r="1.5"/>
+            <circle cx="8.5" cy="7.5" r="1.5"/>
+            <circle cx="6.5" cy="12.5" r="1.5"/>
+            <path d="M12 2a10 10 0 000 20 2 2 0 002-2v-.5a1.5 1.5 0 011.5-1.5H17a5 5 0 005-5c0-6-4.5-11-10-11z"/>
+          </svg>
+          <span>Personalizar Windows</span>
+        </button>
+
+        <!-- GROUP 2: SYSTEM & PERFORMANCE -->
+        <div class="nav-section-label tech-tool" style="margin-top:6px;">CONTROL Y RENDIMIENTO</div>
+
+        <button class="nav-item tech-tool" data-view="startup">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <span>Inicio de Windows</span>
         </button>
 
         <button class="nav-item tech-tool" data-view="apps">
@@ -72,16 +101,17 @@
             <rect x="14" y="14" width="7" height="7" rx="1.5"/>
           </svg>
           <span>Apps Instaladas</span>
-          <span class="nav-pill ai-pill">IA</span>
         </button>
 
-        <button class="nav-item tech-tool" data-view="startup">
+        <button class="nav-item tech-tool" data-view="processes">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            <path d="M4 19h16M4 15l4-5 4 3 4-6 4 4"/>
           </svg>
-          <span>Inicio Windows</span>
-          <span class="nav-pill ai-pill">IA</span>
+          <span>Procesos Activos</span>
         </button>
+
+        <!-- GROUP 3: SUPPORT & ADVANCED REPAIR -->
+        <div class="nav-section-label tech-tool" style="margin-top:6px;">SOPORTE Y REPARACIÓN</div>
 
         <button class="nav-item" data-view="remote" id="navRemoteItem">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -90,7 +120,6 @@
             <circle cx="12" cy="10.5" r="2.2"/>
           </svg>
           <span id="navRemoteLabel">Soporte Remoto</span>
-          <span class="nav-pill live-pill" id="navRemotePill">LAN</span>
         </button>
 
         <button class="nav-item client-only" data-view="checkup">
@@ -98,7 +127,6 @@
             <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
           </svg>
           <span>Diagnóstico Rápido</span>
-          <span class="nav-pill ai-pill">1-CLIC</span>
         </button>
 
         <button class="nav-item client-only" data-view="account">
@@ -117,60 +145,30 @@
             <path d="M19 8v6M22 11h-6"/>
           </svg>
           <span>Clientes e Informes</span>
-          <span class="nav-pill ai-pill">WEB</span>
-        </button>
-
-        <button class="nav-item tech-tool" data-view="system">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-          </svg>
-          <span>Monitor &amp; SMART</span>
-          <span class="nav-pill live-pill">VIVO</span>
-        </button>
-
-        <button class="nav-item tech-tool" data-view="styler">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="13.5" cy="6.5" r="1.5"/>
-            <circle cx="17.5" cy="10.5" r="1.5"/>
-            <circle cx="8.5" cy="7.5" r="1.5"/>
-            <circle cx="6.5" cy="12.5" r="1.5"/>
-            <path d="M12 2a10 10 0 000 20 2 2 0 002-2v-.5a1.5 1.5 0 011.5-1.5H17a5 5 0 005-5c0-6-4.5-11-10-11z"/>
-          </svg>
-          <span>Personalizar Win11</span>
-          <span class="nav-pill styler-pill">TEMA</span>
         </button>
 
         <button class="nav-item tech-tool" data-view="repair">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
           </svg>
-          <span>Reparación Win</span>
-          <span class="nav-pill repair-pill">CMD</span>
-        </button>
-
-        <button class="nav-item tech-tool" data-view="cleaner">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
-          </svg>
-          <span>Limpieza Rápida</span>
-          <span class="nav-pill live-pill">GB</span>
+          <span>Reparación Windows</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="ai-config-btn tech-tool" id="btnOpenAiConfig" title="Configurar proveedor de IA gratuita">
+        <button class="ai-config-btn tech-tool" id="btnOpenAiConfig" title="Configurar proveedor de asistente IA">
           <span class="ai-spark">✦</span>
-          <span id="sidebarAiLabel">IA Gratis: Pollinations</span>
+          <span id="sidebarAiLabel">Asistente: Pollinations</span>
         </button>
         <div class="tech-badge" id="sidebarEditionRoleBadge">
           <span class="tech-dot"></span>
-          <span id="sidebarEditionRoleText">Modo Soporte Técnico</span>
+          <span id="sidebarEditionRoleText">Consola SOSPC</span>
         </div>
         <button class="ai-config-btn" id="btnCheckAppUpdate" style="margin-top:6px;padding:6px 10px;font-size:11.5px;" title="Verificar si existe una nueva versión oficial en GitHub / sospc.cl">
           <span>↻</span>
           <span id="sidebarUpdateLabel">Buscar actualización</span>
         </button>
-        <div class="version-line" id="sidebarVersionLine">v3.4.0-beta • sospc.cl</div>
+        <div class="version-line" id="sidebarVersionLine">v3.4.1-beta • sospc.cl</div>
       </div>
     </aside>
 
@@ -2055,6 +2053,13 @@
         </div>
       </div>
       <div class="modal-body" style="gap:10px;">
+        <div style="font-size:11.5px;color:#CBD5E1;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.22);border-radius:8px;padding:8px 10px;line-height:1.45;">
+          <strong style="color:#00E5FF;">📋 Guía rápida en 3 pasos (para PC familiar / Control Parental):</strong><br/>
+          <strong>1.</strong> Activa la casilla de contraseña abajo y define tu clave secreta (es la que usarás desde tu PC principal para <strong>Controlar</strong> o abrir <strong>🛡️ Parental</strong>).<br/>
+          <strong>2.</strong> Marca las 2 casillas de <strong>Segundo Plano</strong> y pulsa <strong>📌 Instalar Inicio Automático</strong>: al encender Windows, la app arrancará <em>oculta junto al reloj abajo a la derecha</em> sin abrir ventanas.<br/>
+          <strong>3.</strong> <em>Tip Windows:</em> deja la cuenta del menor como <strong>Usuario Estándar</strong> y la tuya como Administrador para impedir que instale programas o desinstale SOSPC.
+        </div>
+
         <div>
           <label class="field-label">Nombre visible de este equipo en la red</label>
           <input type="text" id="agentAliasInput" class="field-input" placeholder="Ej: Notebook Oficina o PC Estudio" />

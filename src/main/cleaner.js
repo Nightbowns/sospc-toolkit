@@ -80,6 +80,29 @@ function getCleanerTargets() {
       paths: existingPaths([path.join(LOCAL, 'Microsoft', 'Windows', 'Explorer')])
     },
     {
+      id: 'win-browser-update-installers',
+      group: 'windows',
+      title: 'Instaladores Sobrantes de Edge / Chrome Update',
+      desc: 'Instaladores viejos descargados en EdgeUpdate\\Download e Install (suele liberar 1 a 2 GB en SSD chicos; requiere Admin).',
+      safeDefault: true,
+      paths: existingPaths([
+        'C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\Download',
+        'C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\Install',
+        'C:\\Program Files (x86)\\Google\\Update\\Download',
+        'C:\\Program Files (x86)\\Google\\Update\\Install',
+        'C:\\Program Files\\Google\\Update\\Download'
+      ])
+    },
+    {
+      id: 'user-downloads-installers',
+      group: 'apps',
+      title: 'Instaladores en Descargas (.exe / .msi)',
+      desc: 'Solo archivos instaladores (.exe, .msi, .msix) en tu carpeta Descargas (nunca toca fotos, PDFs ni documentos).',
+      safeDefault: false,
+      special: 'downloads-installers',
+      paths: existingPaths([path.join(HOME, 'Downloads')])
+    },
+    {
       id: 'win-winsxs-dism',
       group: 'windows',
       title: 'Limpieza Profunda WinSxS (Actualizaciones Antiguas)',
@@ -366,6 +389,45 @@ function measureDockerReclaimable() {
   });
 }
 
+async function measureDownloadsInstallers(dirPath) {
+  let bytes = 0;
+  let files = 0;
+  try {
+    const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
+    for (const ent of entries) {
+      if (!ent.isFile() || !/\.(exe|msi|msix|msp)$/i.test(ent.name)) continue;
+      try {
+        const st = await fs.promises.lstat(path.join(dirPath, ent.name));
+        bytes += st.size || 0;
+        files++;
+      } catch {}
+    }
+  } catch {}
+  return { bytes, files };
+}
+
+async function cleanDownloadsInstallers(dirPath) {
+  let freedBytes = 0;
+  let deletedCount = 0;
+  let skippedCount = 0;
+  try {
+    const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
+    for (const ent of entries) {
+      if (!ent.isFile() || !/\.(exe|msi|msix|msp)$/i.test(ent.name)) continue;
+      const full = path.join(dirPath, ent.name);
+      try {
+        const st = await fs.promises.lstat(full);
+        await fs.promises.unlink(full);
+        freedBytes += st.size || 0;
+        deletedCount++;
+      } catch {
+        skippedCount++;
+      }
+    }
+  } catch {}
+  return { freedBytes, deletedCount, skippedCount };
+}
+
 async function measureThumbCache(dirPath) {
   let bytes = 0;
   let files = 0;
@@ -472,6 +534,10 @@ async function scanTempCategories() {
       }
       if (t.special === 'thumbcache') {
         const m = t.paths.length ? await measureThumbCache(t.paths[0]) : { bytes: 0, files: 0 };
+        return { ...t, sizeBytes: m.bytes, fileCount: m.files, available: t.paths.length > 0 };
+      }
+      if (t.special === 'downloads-installers') {
+        const m = t.paths.length ? await measureDownloadsInstallers(t.paths[0]) : { bytes: 0, files: 0 };
         return { ...t, sizeBytes: m.bytes, fileCount: m.files, available: t.paths.length > 0 };
       }
       if (t.special === 'winsxs') {
@@ -604,6 +670,19 @@ async function cleanSelectedCategories(selectedIds = [], onProgress) {
       let itemFreed = 0;
       for (const p of t.paths) {
         const res = await cleanThumbCache(p);
+        itemFreed += res.freedBytes;
+        totalDeleted += res.deletedCount;
+        totalSkipped += res.skippedCount;
+      }
+      totalFreed += itemFreed;
+      details.push({ id: t.id, title: t.title, freedBytes: itemFreed });
+      continue;
+    }
+
+    if (t.special === 'downloads-installers') {
+      let itemFreed = 0;
+      for (const p of t.paths) {
+        const res = await cleanDownloadsInstallers(p);
         itemFreed += res.freedBytes;
         totalDeleted += res.deletedCount;
         totalSkipped += res.skippedCount;
