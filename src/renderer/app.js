@@ -159,6 +159,7 @@
         mainContentEl.classList.toggle('disk-locked', view === 'disk');
       }
 
+      if (view === 'disk') loadDrives();
       if (view === 'system') loadSystemSummary();
       if (view === 'processes') loadProcesses();
       if (view === 'apps') loadInstalledApps();
@@ -518,6 +519,7 @@
             <td>${formatDate(f.mtime)}</td>
             <td>
               <div class="row-actions">
+                <button class="icon-btn ai-btn" data-ai-file="${escapeHtml(f.path)}" data-ai-name="${escapeHtml(f.name)}" data-ai-size="${f.size}" title="Consultar con IA qué es este archivo y si es seguro borrarlo">✦</button>
                 <button class="icon-btn" data-reveal="${escapeHtml(f.path)}" title="Mostrar en el Explorador">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
                 </button>
@@ -563,6 +565,7 @@
               <td class="size-cell">${formatBytes(f.size)}</td>
               <td>
                 <div class="row-actions">
+                  <button class="icon-btn ai-btn" data-ai-file="${escapeHtml(f.path)}" data-ai-name="${escapeHtml(f.name)}" data-ai-size="${f.size}" title="Consultar con IA qué es este archivo y si es seguro borrarlo">✦</button>
                   <button class="icon-btn" data-reveal="${escapeHtml(f.path)}" title="Mostrar en el Explorador">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
                   </button>
@@ -595,6 +598,17 @@
       });
     });
 
+    container.querySelectorAll('[data-ai-file]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        analyzeFileInDrawer({
+          path: btn.dataset.aiFile,
+          name: btn.dataset.aiName,
+          size: Number(btn.dataset.aiSize) || 0
+        });
+      });
+    });
+
     container.querySelectorAll('[data-reveal]').forEach((btn) => {
       btn.addEventListener('click', () => window.sospc.revealInExplorer(btn.dataset.reveal));
     });
@@ -608,6 +622,47 @@
         });
       });
     });
+  }
+
+  async function analyzeFileInDrawer(fileInfo) {
+    if (!fileInfo?.path) return;
+    const drawer = $('diskAiDrawer');
+    const body = $('diskAiInspector');
+    drawer.classList.remove('hidden');
+
+    body.innerHTML = `
+      <div class="ai-loading">
+        <span class="spinner"></span>
+        <div>
+          <strong style="color:#F8FAFC">Analizando archivo con IA...</strong>
+          <p class="mono" style="font-size:11px;margin-top:4px;color:#94A3B8;word-break:break-all">${escapeHtml(fileInfo.path)}</p>
+        </div>
+      </div>
+    `;
+
+    try {
+      const ext = fileInfo.name.includes('.') ? '.' + fileInfo.name.split('.').pop().toLowerCase() : '';
+      const payload = {
+        path: fileInfo.path,
+        name: fileInfo.name,
+        size: fileInfo.size,
+        fileCount: 1,
+        dirCount: 0,
+        topExtensions: ext ? [{ ext, count: 1, size: fileInfo.size }] : [],
+        sampleFiles: [fileInfo.name],
+        sensitiveLevel: 'none',
+        sensitiveReasons: []
+      };
+      const cacheKey = `file|${fileInfo.path.toLowerCase()}|${fileInfo.size}`;
+      let res = folderAiCache.get(cacheKey);
+      if (!res) {
+        res = await window.sospc.analyzeFolderWithAI(payload);
+        folderAiCache.set(cacheKey, res);
+      }
+      renderFolderAiDrawer(payload, res);
+    } catch (err) {
+      body.innerHTML = `<div class="ai-inspector-empty"><h3>Error al analizar archivo</h3><p>${escapeHtml(err.message || String(err))}</p></div>`;
+    }
   }
 
   async function analyzeFolderInDrawer(folderPath) {

@@ -1,6 +1,6 @@
 {
   "name": "sospc-toolkit",
-  "version": "3.4.2-beta",
+  "version": "3.4.3-beta",
   "description": "SOSPC.cl Toolkit — Suite técnica y asistencia remota para Windows (Electron + Rust)",
   "author": "SOSPC.cl",
   "license": "MIT",

@@ -3986,3 +3986,27 @@ body.sidebar-collapsed .sidebar {
     display: none;
   }
 }
+
+
+/* Ultra-compact vertical density on 768px / 800px height laptops so more rows fit without scrolling */
+@media (max-height: 780px) {
+  .disk-top-bar {
+    margin-bottom: 4px;
+  }
+  .drives-strip .drive-card {
+    padding: 5px 9px;
+  }
+  .disk-summary-strip {
+    padding: 5px 10px;
+  }
+  .data-table.compact th,
+  .data-table.compact td {
+    padding: 5px 8px;
+  }
+  .kpi-card {
+    padding: 9px 12px;
+  }
+  .kpi-value {
+    font-size: 18px;
+  }
+}

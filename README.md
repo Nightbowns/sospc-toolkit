@@ -1,8 +1,8 @@
-# 🛠️ SOSPC.cl Toolkit (`v3.4.2-beta`)
+# 🛠️ SOSPC.cl Toolkit (`v3.4.3-beta`)
 
 > **Suite técnica y asistencia remota para Windows 10 y Windows 11 (x64)** — desarrollada en Chile por **[SOSPC.cl](https://sospc.cl)** con arquitectura híbrida **Electron + Motor Nativo en Rust 🦀**.
 
-[![Versión](https://img.shields.io/badge/Versión-3.4.2--beta-10B981?style=for-the-badge)](https://sospc.cl)
+[![Versión](https://img.shields.io/badge/Versión-3.4.3--beta-10B981?style=for-the-badge)](https://sospc.cl)
 [![Plataforma](https://img.shields.io/badge/Windows-10%20%7C%2011%20(64--bit)-00E5FF?style=for-the-badge&logo=windows)](https://sospc.cl)
 [![Motor Nativo](https://img.shields.io/badge/Motor%20Nativo-Rust%201.100-F97316?style=for-the-badge&logo=rust)](./rust)
 [![Licencia](https://img.shields.io/badge/Licencia-MIT%20Open%20Source-3B82F6?style=for-the-badge)](./LICENSE)
@@ -60,7 +60,7 @@ Ejecución guiada en tiempo real de herramientas oficiales de Microsoft (`SFC /s
 
 ---
 
-## 🛡️ Aviso de Fase Beta (Windows SmartScreen) y Huellas `SHA-256` (`v3.4.2-beta`)
+## 🛡️ Aviso de Fase Beta (Windows SmartScreen) y Huellas `SHA-256` (`v3.4.3-beta`)
 
 Al tratarse de una **Beta gratuita y de código abierto** sin certificado comercial EV de Microsoft, la primera vez que abras el `.exe` descargado es normal que Windows muestre **Windows SmartScreen**:
 
@@ -68,14 +68,14 @@ Al tratarse de una **Beta gratuita y de código abierto** sin certificado comerc
 2. Verifica la huella `SHA-256` abajo con PowerShell y presiona **«Ejecutar de todas formas»** (*Run anyway*).
 
 ```powershell
-Get-FileHash .\SOSPC-Asistencia-Portable-3.4.2-beta.exe -Algorithm SHA256
+Get-FileHash .\SOSPC-Asistencia-Portable-3.4.3-beta.exe -Algorithm SHA256
 ```
 
-| Archivo (`v3.4.2-beta`) | Tamaño | Huella `SHA-256` |
+| Archivo (`v3.4.3-beta`) | Tamaño | Huella `SHA-256` |
 | :--- | :---: | :--- |
-| `SOSPC-Asistencia-Portable-3.4.2-beta.exe` *(Pública Clientes)* | `75.3 MB` | `01C6A6F0C9E405F17AD294789D5580B14B55C6FF55EF8C37518C18D8E3E603E3` |
-| `SOSPC-Master-Portable-3.4.2-beta.exe` *(Suite Técnica Portable)* | `75.3 MB` | `2D357F8F6504AA904C2D103DBD3F032BE7AC4872DB23BA76E57B9F668460A760` |
-| `SOSPC-Master-Setup-3.4.2-beta.exe` *(Instalador Windows Master)* | `82.6 MB` | `AE5A45E4E2E9091ED0F31C70B9B346A94D20A1DA1AC0C26CAB9347BF9E6A2D5C` |
+| `SOSPC-Asistencia-Portable-3.4.3-beta.exe` *(Pública Clientes)* | `75.3 MB` | `6DF46E08D30817709A7A720CFFBDA50659FEEED9417347E465EEA0EB8AB4D2F2` |
+| `SOSPC-Master-Portable-3.4.3-beta.exe` *(Suite Técnica Portable)* | `75.3 MB` | `8ED7D8E5B3DD607D3AF1FD1B09253D3D9071D466EDACACB5AB2CCDFB21765EA9` |
+| `SOSPC-Master-Setup-3.4.3-beta.exe` *(Instalador Windows Master)* | `82.6 MB` | `F0A2F458D5113B9E65D77274E208AC412773C5E2D37EE2A57DD698C681509E41` |
 
 ---
 

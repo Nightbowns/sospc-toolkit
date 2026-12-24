@@ -90,6 +90,7 @@ function getCleanerTargets() {
         'C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\Install',
         'C:\\Program Files (x86)\\Google\\Update\\Download',
         'C:\\Program Files (x86)\\Google\\Update\\Install',
+        'C:\\Program Files (x86)\\Google\\GoogleUpdater\\crx_cache',
         'C:\\Program Files\\Google\\Update\\Download'
       ])
     },
@@ -485,12 +486,29 @@ function runDismWinSxSCleanup() {
 }
 
 function getHibernationStatus() {
+  const hiberPath = 'C:\\hiberfil.sys';
   try {
-    const hiberPath = 'C:\\hiberfil.sys';
-    if (fs.existsSync(hiberPath)) {
-      const st = fs.statSync(hiberPath);
-      return { enabled: true, sizeBytes: st.size || 0 };
+    const st = fs.lstatSync(hiberPath);
+    if (st && st.size > 0) {
+      return { enabled: true, sizeBytes: st.size };
     }
+  } catch {}
+  try {
+    const { execFileSync } = require('child_process');
+    const out = execFileSync(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        "$f = Get-Item 'C:\\hiberfil.sys' -Force -ErrorAction SilentlyContinue; if ($f) { $f.Length } else { 0 }"
+      ],
+      { windowsHide: true, timeout: 4000 }
+    )
+      .toString('utf8')
+      .trim();
+    const bytes = parseInt(out, 10) || 0;
+    if (bytes > 0) return { enabled: true, sizeBytes: bytes };
   } catch {}
   return { enabled: false, sizeBytes: 0 };
 }
