@@ -81,21 +81,21 @@
       $('myAgentIdDisplay').textContent = formatPinPretty(st.deviceId);
     }
     if ($('myAgentNameBadge')) {
-      $('myAgentNameBadge').textContent = `${st.isAdmin ? '🛡️' : '💻'} ${st.alias || st.hostname}`;
+      $('myAgentNameBadge').textContent = `${st.alias || st.hostname}${st.isAdmin ? ' (Admin)' : ''}`;
       $('myAgentNameBadge').classList.toggle('admin', Boolean(st.isAdmin));
     }
     if ($('myUnattendedBadge')) {
       $('myUnattendedBadge').textContent = st.unattendedEnabled
-        ? '🔑 Acceso Permanente Activo'
-        : '⚪ Sin contraseña permanente';
+        ? 'Acceso Permanente Activo'
+        : 'Sin contraseña permanente';
       $('myUnattendedBadge').classList.toggle('admin', Boolean(st.unattendedEnabled));
     }
     if ($('myResidentBadge')) {
       const isRes = st.residentTrayEnabled || st.autoStartInstalled;
       $('myResidentBadge').classList.toggle('hidden', !isRes);
       $('myResidentBadge').textContent = st.autoStartInstalled
-        ? '📌 Inicio Automático Admin'
-        : '📌 Bandeja Reloj Activa';
+        ? 'Inicio Automático Admin'
+        : 'Bandeja Activa';
     }
   }
 
@@ -118,11 +118,11 @@
   function syncResidentModalButtons() {
     if (!myAgentStatus) return;
     $('agentResidentStatusLabel').textContent = myAgentStatus.autoStartInstalled
-      ? '🟢 Instalado: Inicia con Windows como Administrador'
-      : '⚪ Inicio con Windows: No instalado';
+      ? 'Instalado: Inicia con Windows como Administrador'
+      : 'Inicio con Windows: No instalado';
     $('btnInstallResidentNow').textContent = myAgentStatus.autoStartInstalled
-      ? '↻ Reinstalar Inicio Automático + Firewall'
-      : '📌 Instalar Inicio Automático (Admin + Firewall)';
+      ? 'Reinstalar Inicio Automático + Firewall'
+      : 'Instalar Inicio Automático (Admin + Firewall)';
     $('btnUninstallResidentNow').classList.toggle('hidden', !myAgentStatus.autoStartInstalled);
   }
 
@@ -256,12 +256,12 @@
         const dis = canReach ? '' : 'disabled';
 
         const tags = [];
-        if (p.hasSavedKey) tags.push('<span class="peer-tag key">🔑 1-Clic Guardado</span>');
-        else if (p.unattendedEnabled) tags.push('<span class="peer-tag key">🔑 Con Contraseña</span>');
-        else tags.push('<span class="peer-tag">🔔 Pide Permiso</span>');
-        if (p.cloudCode) tags.push('<span class="peer-tag">🌐 En línea sospc.cl</span>');
-        if (p.isAdmin) tags.push('<span class="peer-tag">🛡️ Admin</span>');
-        if (p.parentalEnabled) tags.push('<span class="peer-tag parental">🛡️ Parental</span>');
+        if (p.hasSavedKey) tags.push('<span class="peer-tag key">Acceso 1-Clic</span>');
+        else if (p.unattendedEnabled) tags.push('<span class="peer-tag key">Con Contraseña</span>');
+        else tags.push('<span class="peer-tag">Pide Permiso</span>');
+        if (p.cloudCode) tags.push('<span class="peer-tag">En línea sospc.cl</span>');
+        if (p.isAdmin) tags.push('<span class="peer-tag">Admin</span>');
+        if (p.parentalEnabled) tags.push('<span class="peer-tag parental">Parental</span>');
 
         return `
           <div class="peer-card ${onlineCls}">
@@ -286,9 +286,9 @@
             </div>
 
             <div class="peer-actions">
-              <button class="btn btn-primary btn-sm" ${dis} data-peer-act="control" data-peer-id="${escapeHtml(p.deviceId)}" title="Conectar y controlar mouse/teclado">🖥️ Controlar</button>
-              <button class="btn btn-secondary btn-sm" ${dis} data-peer-act="view" data-peer-id="${escapeHtml(p.deviceId)}" title="Mirar pantalla en silencio sin mover su mouse">👁️ Mirar</button>
-              <button class="btn btn-cyan btn-sm" ${dis} data-peer-act="parental" data-peer-id="${escapeHtml(p.deviceId)}" title="Control Parental: juegos, Internet, sitios y horarios">🛡️ Parental</button>
+              <button class="btn btn-primary btn-sm" ${dis} data-peer-act="control" data-peer-id="${escapeHtml(p.deviceId)}" title="Conectar y controlar mouse/teclado">Controlar</button>
+              <button class="btn btn-secondary btn-sm" ${dis} data-peer-act="view" data-peer-id="${escapeHtml(p.deviceId)}" title="Mirar pantalla en silencio sin mover su mouse">Mirar</button>
+              <button class="btn btn-cyan btn-sm" ${dis} data-peer-act="parental" data-peer-id="${escapeHtml(p.deviceId)}" title="Control Parental: juegos, Internet, sitios y horarios">Parental</button>
             </div>
           </div>
         `;
@@ -353,13 +353,13 @@
   window.sospc.onAgentPeersChanged((peers) => renderAnydeskPeerCards(peers));
 
   const DEVICE_TYPE_UI = {
-    sospc: { icon: '🟢', label: 'SOSPC Toolkit Activo' },
-    windows: { icon: '💻', label: 'PC / Notebook Windows' },
-    router: { icon: '🌐', label: 'Router / Fibra Wi-Fi' },
-    printer: { icon: '🖨️', label: 'Impresora en Red' },
-    tv_cast: { icon: '📺', label: 'Smart TV / Streaming' },
-    mobile_iot: { icon: '📱', label: 'Móvil / Dispositivo' },
-    device: { icon: '📶', label: 'Dispositivo en Wi-Fi / Red' }
+    sospc: { icon: 'SOS', label: 'SOSPC Toolkit Activo' },
+    windows: { icon: 'PC', label: 'PC / Notebook Windows' },
+    router: { icon: 'GW', label: 'Router / Gateway' },
+    printer: { icon: 'PRT', label: 'Impresora en Red' },
+    tv_cast: { icon: 'TV', label: 'Smart TV / Media' },
+    mobile_iot: { icon: 'MOV', label: 'Móvil / Dispositivo' },
+    device: { icon: 'LAN', label: 'Dispositivo en Red' }
   };
 
   function renderFullLanDevices(report) {
@@ -387,20 +387,20 @@
 
         let actionHtml = '';
         if (d.hasSospc && !d.isLocal && d.sospcAgent) {
-          actionHtml = `<button class="btn btn-primary btn-sm" data-lan-connect-ip="${escapeHtml(d.ip)}" data-lan-id="${escapeHtml(d.sospcAgent.deviceId)}" data-lan-host="${escapeHtml(title)}">⚡ Conectar</button>`;
+          actionHtml = `<button class="btn btn-primary btn-sm" data-lan-connect-ip="${escapeHtml(d.ip)}" data-lan-id="${escapeHtml(d.sospcAgent.deviceId)}" data-lan-host="${escapeHtml(title)}">Conectar</button>`;
         } else if (!d.isLocal && (d.deviceType === 'windows' || d.deviceType === 'device')) {
           actionHtml = `<button class="btn btn-ghost btn-sm" data-lan-try-ip="${escapeHtml(d.ip)}" title="Probar conexión SOSPC a esta IP">Probar</button>`;
         } else if (d.isLocal) {
-          actionHtml = `<span class="mono" style="font-size:11px;color:#10B981;">Este PC</span>`;
+          actionHtml = `<span class="mono" style="font-size:11px;color:var(--primary);">Este PC</span>`;
         }
 
         return `
           <div class="lan-dev-item ${d.hasSospc && !d.isLocal ? 'is-sospc' : ''}">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <div class="lan-dev-icon">${meta.icon}</div>
+              <div class="lan-dev-icon mono">${meta.icon}</div>
               <div style="min-width:0;">
-                <div style="font-size:13px;font-weight:700;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</div>
-                <div class="mono" style="font-size:11px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(sub)}</div>
+                <div style="font-size:13px;font-weight:600;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</div>
+                <div class="mono" style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(sub)}</div>
               </div>
             </div>
             <div>${actionHtml}</div>
@@ -437,7 +437,7 @@
     const btn = $('btnRunFullLanScan');
     if (btn) {
       btn.disabled = true;
-      btn.textContent = '⏳ Escaneando Red...';
+      btn.textContent = 'Escaneando red...';
     }
     try {
       const res = await window.sospc.lanScanFullNetwork();
@@ -449,7 +449,7 @@
       lanScanRunning = false;
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '🔄 Escanear Mi Red Ahora';
+        btn.textContent = 'Escanear Red Local';
       }
     }
   }
@@ -1083,7 +1083,7 @@
     const appsBox = $('parentalRunningAppsList');
     const apps = snap.apps || [];
     if (!parentalTarget) {
-      appsBox.innerHTML = '<div class="lan-empty" style="padding:10px;">Abre este panel desde tu otro PC haciendo clic en <strong>🛡️ Parental</strong> sobre la tarjeta de este notebook para ver y cerrar sus juegos en vivo.</div>';
+      appsBox.innerHTML = '<div class="lan-empty" style="padding:10px;">Abre este panel desde tu otro PC haciendo clic en <strong>Parental</strong> sobre la tarjeta de este notebook para ver y cerrar sus juegos en vivo.</div>';
     } else if (!apps.length) {
       appsBox.innerHTML = '<div class="lan-empty" style="padding:10px;">No hay aplicaciones con ventana abierta en este momento.</div>';
     } else {
@@ -1092,13 +1092,13 @@
           (a) => `
           <div class="parental-app-row">
             <div style="min-width:0;flex:1;">
-              <strong style="color:#F8FAFC;">${escapeHtml(a.ProcessName)}</strong>
-              <span class="mono" style="color:#64748B;font-size:11px;">(${a.MemMB || 0} MB)</span>
-              <div style="color:#94A3B8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.MainWindowTitle)}</div>
+              <strong style="color:var(--text-main);">${escapeHtml(a.ProcessName)}</strong>
+              <span class="mono" style="color:var(--text-muted);font-size:11px;">(${a.MemMB || 0} MB)</span>
+              <div style="color:var(--text-body);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.MainWindowTitle)}</div>
             </div>
             <div style="display:flex;gap:4px;flex-shrink:0;">
               <button class="btn btn-secondary btn-sm" style="padding:2px 7px;" data-pkill-pid="${a.Id}" data-pkill-name="${escapeHtml(a.ProcessName)}">Cerrar</button>
-              <button class="btn btn-danger-outline btn-sm" style="padding:2px 7px;" data-pblock-pid="${a.Id}" data-pblock-name="${escapeHtml(a.ProcessName)}" title="Cerrar ahora y agregar a juegos bloqueados permanentes">🚫 Bloquear</button>
+              <button class="btn btn-danger-outline btn-sm" style="padding:2px 7px;" data-pblock-pid="${a.Id}" data-pblock-name="${escapeHtml(a.ProcessName)}" title="Cerrar ahora y agregar a juegos bloqueados permanentes">Bloquear</button>
             </div>
           </div>
         `

@@ -3,9 +3,9 @@
 
   const GROUP_LABELS = {
     windows: { label: 'Windows', color: '#3B82F6' },
-    browsers: { label: 'Navegador', color: '#00E5FF' },
+    browsers: { label: 'Navegador', color: '#38BDF8' },
     apps: { label: 'Apps', color: '#8B5CF6' },
-    dev: { label: 'Dev / IA', color: '#10B981' }
+    dev: { label: 'Desarrollo', color: '#10B981' }
   };
 
   function formatBytes(bytes) {
@@ -60,10 +60,10 @@
     const btn = $('btnToggleHibernation');
     if (!btn) return;
     if (hibernationState?.enabled) {
-      btn.textContent = `💤 Desactivar Hibernación (Libera ${formatBytes(hibernationState.sizeBytes)})`;
+      btn.textContent = `Desactivar Hibernación (Libera ${formatBytes(hibernationState.sizeBytes)})`;
       btn.className = 'btn btn-cyan btn-sm';
     } else {
-      btn.textContent = '💤 Hibernación Apagada (Reactivar)';
+      btn.textContent = 'Hibernación Apagada (Reactivar)';
       btn.className = 'btn btn-ghost btn-sm';
     }
   }
@@ -88,8 +88,8 @@
     const runBtn = $('btnCleanerRun');
     runBtn.disabled = scanning || cleaning || selectedIds.size === 0 || selectedBytes === 0;
     runBtn.textContent = selectedBytes > 0
-      ? `🧹 Limpiar Seleccionados (${formatBytes(selectedBytes)})`
-      : '🧹 Limpiar Seleccionados';
+      ? `Limpiar Seleccionados (${formatBytes(selectedBytes)})`
+      : 'Limpiar Seleccionados';
   }
 
   function renderTable() {

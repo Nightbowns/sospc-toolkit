@@ -1,7 +1,7 @@
 (() => {
   const CATEGORY_META = {
     videos: { label: 'Videos', color: '#8B5CF6' },
-    images: { label: 'Imágenes', color: '#00E5FF' },
+    images: { label: 'Imágenes', color: '#38BDF8' },
     archives: { label: 'Comprimidos / ISO', color: '#F59E0B' },
     installers: { label: 'Instaladores / Apps', color: '#EF4444' },
     documents: { label: 'Documentos', color: '#3B82F6' },
@@ -96,13 +96,13 @@
   $('btnMax').addEventListener('click', () => window.sospc.maximize());
   $('btnClose').addEventListener('click', () => window.sospc.close());
 
-  // Circadian App UI Theme Switcher (🌙 Noche / 🌅 Atardecer / ☀️ Día / 🕒 Auto — matches sospc.cl)
+  // Circadian App UI Theme Switcher (Noche / Atardecer / Día / Auto)
   const THEME_MODES = ['noche', 'atardecer', 'dia', 'auto'];
   const THEME_LABELS = {
-    noche: '🌙 Noche',
-    atardecer: '🌅 Atardecer',
-    dia: '☀️ Día',
-    auto: '🕒 Auto'
+    noche: 'Tema: Noche',
+    atardecer: 'Tema: Atardecer',
+    dia: 'Tema: Día',
+    auto: 'Tema: Auto'
   };
 
   function resolveCircadianTheme(mode) {
@@ -121,7 +121,7 @@
       document.documentElement.setAttribute('data-theme', resolved);
     }
     const btn = $('btnAppTheme');
-    if (btn) btn.textContent = THEME_LABELS[mode] || '🌙 Noche';
+    if (btn) btn.textContent = THEME_LABELS[mode] || 'Tema: Noche';
     try { localStorage.setItem('sospc_ui_theme', mode); } catch {}
   }
 
@@ -448,14 +448,14 @@
         let sensBadge = '';
         if (isDir && item.sensitivity === 'high') {
           const tip = (item.sensitivityReasons || []).join(' • ') || 'Contenido personal/sensible detectado';
-          sensBadge = `<span class="sens-badge high" title="${escapeHtml(tip)}">🔒 Sensible</span>`;
+          sensBadge = `<span class="sens-badge high" title="${escapeHtml(tip)}">Sensible</span>`;
         } else if (isDir && item.sensitivity === 'medium') {
           const tip = (item.sensitivityReasons || []).join(' • ') || 'Posible contenido personal o documentos';
-          sensBadge = `<span class="sens-badge medium" title="${escapeHtml(tip)}">📁 Personal</span>`;
+          sensBadge = `<span class="sens-badge medium" title="${escapeHtml(tip)}">Personal</span>`;
         }
 
         const aiBtn = isDir
-          ? `<button class="icon-btn ai-btn" data-ai-folder="${escapeHtml(item.path)}" title="Analizar esta carpeta con IA (contenido, app asociada y sensibilidad)">✦ IA</button>`
+          ? `<button class="icon-btn ai-btn" data-ai-folder="${escapeHtml(item.path)}" title="Analizar esta carpeta con IA">IA</button>`
           : '';
 
         return `
@@ -519,7 +519,7 @@
             <td>${formatDate(f.mtime)}</td>
             <td>
               <div class="row-actions">
-                <button class="icon-btn ai-btn" data-ai-file="${escapeHtml(f.path)}" data-ai-name="${escapeHtml(f.name)}" data-ai-size="${f.size}" title="Consultar con IA qué es este archivo y si es seguro borrarlo">✦</button>
+                <button class="icon-btn ai-btn" data-ai-file="${escapeHtml(f.path)}" data-ai-name="${escapeHtml(f.name)}" data-ai-size="${f.size}" title="Analizar este archivo con IA">IA</button>
                 <button class="icon-btn" data-reveal="${escapeHtml(f.path)}" title="Mostrar en el Explorador">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
                 </button>
@@ -565,7 +565,7 @@
               <td class="size-cell">${formatBytes(f.size)}</td>
               <td>
                 <div class="row-actions">
-                  <button class="icon-btn ai-btn" data-ai-file="${escapeHtml(f.path)}" data-ai-name="${escapeHtml(f.name)}" data-ai-size="${f.size}" title="Consultar con IA qué es este archivo y si es seguro borrarlo">✦</button>
+                  <button class="icon-btn ai-btn" data-ai-file="${escapeHtml(f.path)}" data-ai-name="${escapeHtml(f.name)}" data-ai-size="${f.size}" title="Analizar este archivo con IA">IA</button>
                   <button class="icon-btn" data-reveal="${escapeHtml(f.path)}" title="Mostrar en el Explorador">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
                   </button>
@@ -634,8 +634,8 @@
       <div class="ai-loading">
         <span class="spinner"></span>
         <div>
-          <strong style="color:#F8FAFC">Analizando archivo con IA...</strong>
-          <p class="mono" style="font-size:11px;margin-top:4px;color:#94A3B8;word-break:break-all">${escapeHtml(fileInfo.path)}</p>
+          <strong style="color:var(--text-main)">Analizando archivo con IA...</strong>
+          <p class="mono" style="font-size:11px;margin-top:4px;color:var(--text-muted);word-break:break-all">${escapeHtml(fileInfo.path)}</p>
         </div>
       </div>
     `;
@@ -675,8 +675,8 @@
       <div class="ai-loading">
         <span class="spinner"></span>
         <div>
-          <strong style="color:#F8FAFC">Analizando carpeta con IA...</strong>
-          <p class="mono" style="font-size:11px;margin-top:4px;color:#94A3B8;word-break:break-all">${escapeHtml(folderPath)}</p>
+          <strong style="color:var(--text-main)">Analizando carpeta con IA...</strong>
+          <p class="mono" style="font-size:11px;margin-top:4px;color:var(--text-muted);word-break:break-all">${escapeHtml(folderPath)}</p>
         </div>
       </div>
     `;
@@ -713,10 +713,10 @@
     const catMeta = catLabels[res.category] || catLabels.revisar;
 
     const sensLabel = res.sensitivity === 'alta'
-      ? '🔒 Sensibilidad ALTA — Respaldar antes de tocar'
+      ? 'Sensibilidad ALTA — Respaldar antes de tocar'
       : res.sensitivity === 'media'
-        ? '📁 Sensibilidad MEDIA — Verificar contenido personal'
-        : '✓ Sensibilidad BAJA — Contenido técnico / no personal';
+        ? 'Sensibilidad MEDIA — Verificar contenido personal'
+        : 'Sensibilidad BAJA — Contenido técnico / no personal';
 
     const cleanLabel = res.canClean === 'si'
       ? 'Sí (seguro de limpiar)'
@@ -731,10 +731,10 @@
       `${(info.fileCount || 0).toLocaleString('es-CL')} arch.`,
       `${(info.dirCount || 0).toLocaleString('es-CL')} carp.`
     ];
-    if (info.docCount > 0) chips.push(`📄 ${info.docCount} docs`);
-    if (info.imgCount > 0) chips.push(`🖼 ${info.imgCount} fotos`);
-    if (info.vidCount > 0) chips.push(`🎬 ${info.vidCount} videos`);
-    if (info.secretCount > 0) chips.push(`🔑 ${info.secretCount} claves/respaldos`);
+    if (info.docCount > 0) chips.push(`${info.docCount} docs`);
+    if (info.imgCount > 0) chips.push(`${info.imgCount} imágenes`);
+    if (info.vidCount > 0) chips.push(`${info.vidCount} videos`);
+    if (info.secretCount > 0) chips.push(`${info.secretCount} claves/respaldos`);
 
     const extsHtml = (info.topExtensions || [])
       .slice(0, 5)
@@ -778,7 +778,7 @@
 
       <div class="ai-rec-box ${recClass}">
         <div class="ai-section-label">¿Se puede limpiar? — ${cleanLabel}</div>
-        <p style="font-size:12px;color:#F8FAFC;margin-top:3px">${escapeHtml(res.recommendationText)}</p>
+        <p style="font-size:12px;color:var(--text-main);margin-top:3px">${escapeHtml(res.recommendationText)}</p>
       </div>
 
       <div class="ai-inspector-actions">
@@ -787,8 +787,8 @@
       </div>
 
       <div class="ai-source-tag">
-        <span>${escapeHtml(res.source || 'IA Gratis')}</span>
-        <span>${res.fallbackReason ? 'Modo respaldo' : 'En vivo'}</span>
+        <span>${escapeHtml(res.source || 'Motor IA')}</span>
+        <span>${res.fallbackReason ? 'Base local' : 'En línea'}</span>
       </div>
     `;
 
@@ -1054,7 +1054,7 @@
             <td>${renderVerdictBadge(aiRes)}</td>
             <td>
               <div class="row-actions">
-                <button class="icon-btn ai-btn" data-ai-proc="${p.pid}" title="Analizar con IA gratuita">✦ IA</button>
+                <button class="icon-btn ai-btn" data-ai-proc="${p.pid}" title="Analizar proceso con IA">IA</button>
                 ${p.path ? `<button class="icon-btn" data-reveal="${escapeHtml(p.path)}" title="Abrir ubicación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></button>` : ''}
                 <button class="icon-btn del ${p.isCritical ? 'locked' : ''}" data-kill-proc="${p.pid}" ${p.isCritical ? 'disabled title="Proceso crítico protegido"' : 'title="Finalizar proceso"'}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -1098,8 +1098,8 @@
       <div class="ai-loading">
         <span class="spinner"></span>
         <div>
-          <strong style="color:#F8FAFC">Analizando ${escapeHtml(proc.exeName)}...</strong>
-          <p style="font-size:12px;margin-top:4px;color:#94A3B8">Consultando motor de IA gratuito</p>
+          <strong style="color:var(--text-main)">Analizando ${escapeHtml(proc.exeName)}...</strong>
+          <p style="font-size:12px;margin-top:4px;color:var(--text-muted)">Consultando motor de IA</p>
         </div>
       </div>
     `;
@@ -1143,7 +1143,7 @@
 
       <div class="ai-rec-box ${recClass}">
         <div class="ai-section-label">Recomendación SOSPC (${escapeHtml(res.recommendation)})</div>
-        <p style="font-size:12.5px;color:#F8FAFC">${escapeHtml(res.recommendationText)}</p>
+        <p style="font-size:12.5px;color:var(--text-main)">${escapeHtml(res.recommendationText)}</p>
       </div>
 
       <div class="ai-inspector-actions">
@@ -1153,7 +1153,7 @@
       </div>
 
       <div class="ai-source-tag">
-        <span>${escapeHtml(res.source || 'IA Gratis')}</span>
+        <span>${escapeHtml(res.source || 'Motor IA')}</span>
         <span>Riesgo: ${escapeHtml(res.riskLevel || 'bajo')}</span>
       </div>
     `;
@@ -1222,7 +1222,7 @@
       await analyzeSingleProcess(proc);
     }
     btn.disabled = false;
-    btn.textContent = '✦ Analizar Top 5 con IA';
+    btn.textContent = 'Analizar Top 5 con IA';
     showToast(`Análisis completado para ${unique.length} procesos.`, 'success');
   });
 
@@ -1300,7 +1300,7 @@
             <td>${renderVerdictBadge(aiRes)}</td>
             <td>
               <div class="row-actions">
-                <button class="icon-btn ai-btn" data-ai-app="${a.id}" title="Analizar con IA gratuita">✦ IA</button>
+                <button class="icon-btn ai-btn" data-ai-app="${a.id}" title="Analizar aplicación con IA">IA</button>
                 <button class="icon-btn del ${!a.hasUninstaller ? 'locked' : ''}" data-uninst-app="${a.id}" ${!a.hasUninstaller ? 'disabled title="Sin desinstalador estándar"' : 'title="Desinstalar programa"'}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
                 </button>
@@ -1334,8 +1334,8 @@
       <div class="ai-loading">
         <span class="spinner"></span>
         <div>
-          <strong style="color:#F8FAFC">Analizando ${escapeHtml(appItem.name)}...</strong>
-          <p style="font-size:12px;margin-top:4px;color:#94A3B8">Consultando motor de IA gratuito</p>
+          <strong style="color:var(--text-main)">Analizando ${escapeHtml(appItem.name)}...</strong>
+          <p style="font-size:12px;margin-top:4px;color:var(--text-muted)">Consultando motor de IA</p>
         </div>
       </div>
     `;
@@ -1374,7 +1374,7 @@
 
       <div class="ai-rec-box ${recClass}">
         <div class="ai-section-label">Recomendación SOSPC (${escapeHtml(res.recommendation)})</div>
-        <p style="font-size:12.5px;color:#F8FAFC">${escapeHtml(res.recommendationText)}</p>
+        <p style="font-size:12.5px;color:var(--text-main)">${escapeHtml(res.recommendationText)}</p>
       </div>
 
       <div class="ai-inspector-actions">
@@ -1383,7 +1383,7 @@
       </div>
 
       <div class="ai-source-tag">
-        <span>${escapeHtml(res.source || 'IA Gratis')}</span>
+        <span>${escapeHtml(res.source || 'Motor IA')}</span>
         <span>Riesgo: ${escapeHtml(res.riskLevel || 'bajo')}</span>
       </div>
     `;
@@ -1431,17 +1431,17 @@
       await analyzeSingleApp(appItem);
     }
     btn.disabled = false;
-    btn.textContent = '✦ Analizar 5 visibles con IA';
+    btn.textContent = 'Analizar 5 visibles con IA';
     showToast(`Análisis completado para ${candidates.length} aplicaciones.`, 'success');
   });
 
   // ---- AI Config Modal ----
   const PROVIDER_DEFAULTS = {
-    pollinations: { model: 'openai', label: 'IA Gratis: Pollinations', needsKey: false, note: 'Funciona al instante en cualquier PC de cliente con internet, sin registrar cuentas ni llaves.' },
-    gemini: { model: 'gemini-2.0-flash', label: 'IA: Gemini Free', needsKey: true, note: 'Obtén tu API Key gratuita en aistudio.google.com/apikey (alta precisión y cuota gratuita diaria).' },
-    groq: { model: 'llama-3.3-70b-versatile', label: 'IA: Groq Free', needsKey: true, note: 'Obtén tu API Key gratuita en console.groq.com (respuestas en menos de 1 segundo).' },
-    openrouter: { model: 'meta-llama/llama-3.3-70b-instruct:free', label: 'IA: OpenRouter Free', needsKey: true, note: 'Soporta modelos gratuitos terminados en :free desde openrouter.ai.' },
-    ollama: { model: 'llama3.2', label: 'IA: Ollama Local', needsKey: false, note: '100% privado y sin internet si Ollama está corriendo en este equipo.' }
+    pollinations: { model: 'openai', label: 'Motor: Pollinations', needsKey: false, note: 'Funciona al instante en cualquier PC con internet, sin registrar cuentas ni llaves.' },
+    gemini: { model: 'gemini-2.0-flash', label: 'Motor: Gemini', needsKey: true, note: 'Obtén tu API Key en aistudio.google.com/apikey (alta precisión y cuota gratuita diaria).' },
+    groq: { model: 'llama-3.3-70b-versatile', label: 'Motor: Groq', needsKey: true, note: 'Obtén tu API Key en console.groq.com (respuestas en menos de 1 segundo).' },
+    openrouter: { model: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Motor: OpenRouter', needsKey: true, note: 'Soporta modelos gratuitos terminados en :free desde openrouter.ai.' },
+    ollama: { model: 'llama3.2', label: 'Motor: Ollama Local', needsKey: false, note: '100% privado y sin internet si Ollama está corriendo en este equipo.' }
   };
 
   function syncAiConfigFields(provider) {

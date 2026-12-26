@@ -48,7 +48,7 @@
     document.body.classList.toggle('tech-tools-unlocked', active);
     if ($('sidebarEditionRoleText')) {
       $('sidebarEditionRoleText').textContent = active
-        ? '🧰 Modo Taller Técnico Activo'
+        ? 'Modo Taller Técnico Activo'
         : 'Asistencia Oficial SOSPC.cl';
     }
     if (!active) {
@@ -61,8 +61,8 @@
     if (!silent) {
       toast(
         active
-          ? '🧰 Tu técnico activó las Herramientas de Taller SOSPC en esta ventana.'
-          : '🔒 Herramientas de taller ocultadas. Volviendo a vista cliente.',
+          ? 'Tu técnico activó las herramientas de taller en esta ventana.'
+          : 'Herramientas de taller ocultadas. Volviendo a vista cliente.',
         'info'
       );
     }
@@ -109,6 +109,7 @@
         }
         if ($('navRemoteLabel')) $('navRemoteLabel').textContent = 'Recibir Soporte';
         if ($('navRemotePill')) $('navRemotePill').textContent = 'SOS';
+        if ($('sidebarBrandSub')) $('sidebarBrandSub').textContent = 'ASISTENCIA REMOTA';
         if ($('sidebarEditionRoleText')) $('sidebarEditionRoleText').textContent = 'Asistencia Oficial SOSPC.cl';
         if ($('remoteViewTitle')) $('remoteViewTitle').textContent = 'Asistencia Remota Directa — SOSPC.cl';
         if ($('remoteViewSubtitle')) {
@@ -130,6 +131,9 @@
         if ($('appEditionBadge')) {
           $('appEditionBadge').textContent = modeTag;
         }
+        if ($('sidebarBrandSub')) {
+          $('sidebarBrandSub').textContent = 'CONSOLA MAESTRA';
+        }
         if ($('sidebarEditionRoleText')) {
           $('sidebarEditionRoleText').textContent = 'Consola Maestra SOSPC';
         }
@@ -146,10 +150,10 @@
     if (!grid) return;
     if (btn) {
       btn.disabled = true;
-      btn.textContent = '⏳ Analizando tu equipo...';
+      btn.textContent = 'Analizando equipo...';
     }
     grid.innerHTML =
-      '<div class="glass-panel" style="grid-column:1/-1;padding:22px;text-align:center;color:#94A3B8;">Revisando discos, salud SMART, memoria RAM y archivos basura...</div>';
+      '<div class="glass-panel" style="grid-column:1/-1;padding:22px;text-align:center;color:var(--text-body);">Revisando discos, salud SMART, memoria RAM y archivos temporales...</div>';
 
     try {
       const [drives, live, smart, tempReport] = await Promise.all([
@@ -221,12 +225,12 @@
           ? 'Archivos temporales y cachés que puedes limpiar de forma segura sin borrar tus fotos ni documentos.'
           : 'Muy poca basura temporal acumulada.';
 
-      const badgeText = { ok: '🟢 Óptimo', warn: '🟡 Atención', crit: '🔴 Revisar' };
+      const badgeText = { ok: 'Óptimo', warn: 'Atención', crit: 'Revisar' };
       const cards = [
         { title: driveTitle, status: driveStatus, headline: driveHeadline, desc: driveDesc },
         { title: 'Salud Física de Disco (SMART)', status: smartStatus, headline: smartHeadline, desc: smartDesc },
         { title: 'Memoria RAM del Sistema', status: ramStatus, headline: ramHeadline, desc: ramDesc },
-        { title: 'Archivos Basura y Temporales', status: junkStatus, headline: junkHeadline, desc: junkDesc }
+        { title: 'Archivos Temporales y Cachés', status: junkStatus, headline: junkHeadline, desc: junkDesc }
       ];
 
       grid.innerHTML = cards
@@ -234,11 +238,11 @@
           (c) => `
           <div class="checkup-card ${c.status}">
             <div class="checkup-head">
-              <strong style="font-size:13.5px;color:#F8FAFC;">${escapeHtml(c.title)}</strong>
+              <strong style="font-size:13.5px;color:var(--text-main);">${escapeHtml(c.title)}</strong>
               <span class="checkup-badge ${c.status}">${badgeText[c.status]}</span>
             </div>
-            <div class="mono" style="font-size:15px;font-weight:700;color:#10B981;margin:2px 0;">${escapeHtml(c.headline)}</div>
-            <div style="font-size:12.5px;color:#94A3B8;line-height:1.45;">${escapeHtml(c.desc)}</div>
+            <div class="mono" style="font-size:15px;font-weight:700;color:var(--primary);margin:2px 0;">${escapeHtml(c.headline)}</div>
+            <div style="font-size:12.5px;color:var(--text-body);line-height:1.45;">${escapeHtml(c.desc)}</div>
           </div>
         `
         )
@@ -250,19 +254,19 @@
         const cleanBtn = $('btnCheckupCleanTemp');
         if (cleanBtn) {
           cleanBtn.classList.toggle('hidden', totalJunkBytes < 50 * 1024 * 1024 || !lastTempCategoryIds.length);
-          cleanBtn.textContent = `🧹 Limpiar ${fmtBytes(totalJunkBytes)} de Basura Segura`;
+          cleanBtn.textContent = `Limpiar ${fmtBytes(totalJunkBytes)} de Temporales`;
         }
         const hasIssues = cards.some((x) => x.status === 'crit' || x.status === 'warn');
         $('checkupCtaTitle').textContent = hasIssues
           ? 'Detectamos puntos que se pueden optimizar en tu equipo'
-          : '¡Tu equipo se ve en buen estado general!';
+          : 'Tu equipo se encuentra en buen estado general';
       }
     } catch (err) {
       grid.innerHTML = `<div class="lan-empty" style="grid-column:1/-1;">No se pudo completar el chequeo: ${escapeHtml(cleanErr(err))}</div>`;
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '↻ Volver a Analizar Mi PC';
+        btn.textContent = 'Volver a Analizar Mi PC';
       }
     }
   }
@@ -311,10 +315,10 @@
           <div class="record-card-head">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="record-type-pill">${escapeHtml(r.serviceType || 'Atención SOSPC')}</span>
-              <strong style="font-size:14px;color:#F8FAFC;">${escapeHtml(r.summary || r.serviceType)}</strong>
+              <strong style="font-size:14px;color:var(--text-main);">${escapeHtml(r.summary || r.serviceType)}</strong>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <span class="mono" style="font-size:12px;color:#10B981;">📅 ${escapeHtml(fmtDatePretty(r.serviceDate))}</span>
+              <span class="mono" style="font-size:12px;color:var(--primary);">${escapeHtml(fmtDatePretty(r.serviceDate))}</span>
               ${
                 allowDelete
                   ? `<button class="btn btn-ghost btn-sm" style="padding:2px 7px;color:#F87171;" data-del-rec="${escapeHtml(r.id)}" title="Eliminar informe">×</button>`
@@ -322,19 +326,19 @@
               }
             </div>
           </div>
-          <div class="mono" style="font-size:11.5px;color:#94A3B8;margin-bottom:6px;">
-            💻 Equipo: <strong>${escapeHtml(r.deviceName || 'PC Cliente')}</strong> • Técnico: ${escapeHtml(r.technician || 'SOSPC.cl')}
+          <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">
+            Equipo: <strong>${escapeHtml(r.deviceName || 'PC Cliente')}</strong> • Técnico: ${escapeHtml(r.technician || 'SOSPC.cl')}
           </div>
           ${
             r.reportDetails
-              ? `<div style="font-size:13px;color:#E2E8F0;line-height:1.5;white-space:pre-line;margin-bottom:6px;">${escapeHtml(r.reportDetails)}</div>`
+              ? `<div style="font-size:13px;color:var(--text-body);line-height:1.5;white-space:pre-line;margin-bottom:6px;">${escapeHtml(r.reportDetails)}</div>`
               : ''
           }
           ${
             r.recommendations || r.nextSuggestedDate
-              ? `<div style="font-size:12px;color:#00E5FF;background:rgba(0,229,255,0.08);padding:7px 10px;border-radius:7px;margin-top:6px;">
-                  ${r.recommendations ? `💡 <strong>Recomendación:</strong> ${escapeHtml(r.recommendations)} ` : ''}
-                  ${r.nextSuggestedDate ? `<br/>🗓️ <strong>Próxima mantención sugerida:</strong> ${escapeHtml(fmtDatePretty(r.nextSuggestedDate))}` : ''}
+              ? `<div style="font-size:12px;color:var(--text-main);background:var(--bg-surface);border:1px solid var(--border-subtle);padding:7px 10px;border-radius:6px;margin-top:6px;">
+                  ${r.recommendations ? `<strong>Recomendación:</strong> ${escapeHtml(r.recommendations)} ` : ''}
+                  ${r.nextSuggestedDate ? `<br/><strong>Próxima mantención sugerida:</strong> ${escapeHtml(fmtDatePretty(r.nextSuggestedDate))}` : ''}
                  </div>`
               : ''
           }
@@ -371,13 +375,13 @@
     const months = portal.summary?.monthsSinceMaintenance;
     const stEl = $('portalMaintStatus');
     if (months === null || months === undefined) {
-      stEl.textContent = '⚪ Sin mantención previa';
+      stEl.textContent = 'Sin mantención previa';
     } else if (months >= 10) {
-      stEl.textContent = `🔴 Hace ${months} meses (Urgente)`;
+      stEl.textContent = `Hace ${months} meses (Urgente)`;
     } else if (months >= 6) {
-      stEl.textContent = `🟡 Hace ${months} meses (Recomendable)`;
+      stEl.textContent = `Hace ${months} meses (Recomendable)`;
     } else {
-      stEl.textContent = `🟢 Al día (${months === 0 ? 'Este mes' : `hace ${months} mes(es)`})`;
+      stEl.textContent = `Al día (${months === 0 ? 'Este mes' : `hace ${months} mes(es)`})`;
     }
 
     const recs = portal.records || [];
@@ -523,7 +527,7 @@
       $('admCliIdent').value = found.identifier || '';
       $('admCliPhone').value = found.phone || '';
       $('admCliPass').value = '';
-      $('adminClientFormTitle').textContent = `✏️ Editando: ${found.name}`;
+      $('adminClientFormTitle').textContent = `Editando: ${found.name}`;
       $('admSelectedClientBadge').textContent = `Cliente activo: ${found.name}`;
     }
 
@@ -545,7 +549,7 @@
     $('admCliIdent').value = '';
     $('admCliPhone').value = '';
     $('admCliPass').value = '';
-    $('adminClientFormTitle').textContent = '➕ Crear Nueva Cuenta de Cliente';
+    $('adminClientFormTitle').textContent = 'Crear Nueva Cuenta de Cliente';
     $('admCliName').focus();
   }
 
@@ -647,17 +651,17 @@
       latestUpdateCheck = info;
 
       if (info?.updateAvailable) {
-        if (lbl) lbl.textContent = `⬆️ Nueva v${info.latestVersion}`;
+        if (lbl) lbl.textContent = `Nueva versión v${info.latestVersion}`;
         if (btn) btn.style.borderColor = 'rgba(16,185,129,0.75)';
         if (!silent) {
           openUpdateModal(info);
         } else {
-          toast(`Hay una nueva versión disponible (v${info.latestVersion}). Haz clic en "⬆️ Nueva versión" abajo a la izquierda.`, 'info');
+          toast(`Hay una nueva versión disponible (v${info.latestVersion}). Pulsa "Nueva versión" abajo a la izquierda.`, 'info');
         }
       } else {
         if (lbl) lbl.textContent = 'Buscar actualización';
         if (!silent) {
-          toast(`Ya tienes la última versión oficial (v${info?.currentVersion || '3.2.0-beta'}).`, 'success');
+          toast(`Ya tienes la última versión oficial (v${info?.currentVersion || '3.5.0-beta'}).`, 'success');
         }
       }
     } catch (err) {
@@ -683,7 +687,7 @@
     $('updProgressPct').textContent = '0%';
     $('btnApplyAppUpdateNow').disabled = !info.asset?.downloadUrl;
     $('btnApplyAppUpdateNow').textContent = info.asset?.downloadUrl
-      ? '⬇️ Descargar y Actualizar Ahora'
+      ? 'Descargar y Actualizar Ahora'
       : 'Descargar desde GitHub';
     $('updateAppModal').classList.remove('hidden');
   }
@@ -726,7 +730,7 @@
     }
     const btn = $('btnApplyAppUpdateNow');
     btn.disabled = true;
-    btn.textContent = '⏳ Descargando...';
+    btn.textContent = 'Descargando...';
     $('updProgressWrap')?.classList.remove('hidden');
     try {
       await window.sospc.updaterDownloadAndApply({
@@ -736,7 +740,7 @@
       toast('Actualización lista — reiniciando con la nueva versión...', 'success');
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = '⬇️ Reintentar Descarga';
+      btn.textContent = 'Reintentar Descarga';
       toast(err, 'error');
     }
   });

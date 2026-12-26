@@ -70,32 +70,32 @@
         const impCls =
           item.impact === 'Alto' ? 'crit' : item.impact === 'Medio' ? 'warn' : 'ok';
         const statePill = item.enabled
-          ? '<span class="checkup-badge ok">🟢 Activo</span>'
-          : '<span class="checkup-badge" style="background:rgba(148,163,184,0.16);color:#94A3B8;">⚪ Desactivado</span>';
+          ? '<span class="checkup-badge ok">Activo</span>'
+          : '<span class="checkup-badge" style="background:rgba(148,163,184,0.14);color:var(--text-muted);">Desactivado</span>';
         const toggleLabel = item.enabled ? 'Desactivar' : 'Reactivar';
         const toggleCls = item.enabled ? 'btn-danger-outline' : 'btn-primary';
 
         return `
           <tr>
             <td>
-              <div style="font-weight:700;color:#F8FAFC;font-size:13px;">
+              <div style="font-weight:600;color:var(--text-main);font-size:13px;">
                 ${escapeHtml(item.name)}
                 ${item.critical ? '<span class="disk-tech-tag" style="margin-left:5px;">Sistema</span>' : ''}
               </div>
-              <div class="mono" style="font-size:11px;color:#94A3B8;max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(item.command)}">
+              <div class="mono" style="font-size:11px;color:var(--text-muted);max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(item.command)}">
                 ${escapeHtml(item.command || item.exePath)}
               </div>
             </td>
-            <td style="font-size:11.5px;color:#CBD5E1;">${escapeHtml(item.scopeLabel)}</td>
+            <td style="font-size:11.5px;color:var(--text-body);">${escapeHtml(item.scopeLabel)}</td>
             <td><span class="checkup-badge ${impCls}">${escapeHtml(item.impact)}</span></td>
             <td>${statePill}</td>
             <td>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <div class="row-actions">
                 <button class="btn ${toggleCls} btn-sm" data-st-toggle="${escapeHtml(item.id)}">${toggleLabel}</button>
-                <button class="btn btn-cyan btn-sm" data-st-ai="${escapeHtml(item.id)}" title="Preguntar a la IA si conviene desactivarlo al inicio">✦ IA</button>
+                <button class="icon-btn ai-btn" data-st-ai="${escapeHtml(item.id)}" title="Analizar con IA si conviene desactivarlo al inicio">IA</button>
                 ${
                   item.exePath
-                    ? `<button class="btn btn-ghost btn-sm" data-st-reveal="${escapeHtml(item.exePath)}" title="Abrir ubicación del archivo">📂</button>`
+                    ? `<button class="icon-btn" data-st-reveal="${escapeHtml(item.exePath)}" title="Abrir ubicación del archivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></button>`
                     : ''
                 }
               </div>
@@ -145,7 +145,7 @@
         if (!item) return;
         const box = $('startupAiInspector');
         if (box) {
-          box.innerHTML = `<div class="ai-inspector-empty"><div class="ai-orb">✦</div><h3>Analizando ${escapeHtml(item.name)}...</h3><p>Consultando si conviene dejarlo al iniciar Windows.</p></div>`;
+          box.innerHTML = `<div class="ai-loading"><span class="spinner"></span><div><strong style="color:var(--text-main)">Analizando ${escapeHtml(item.name)}...</strong><p style="font-size:12px;margin-top:4px;color:var(--text-muted)">Consultando motor de IA</p></div></div>`;
         }
         try {
           const res = await window.sospc.analyzeProcessWithAI({
@@ -157,13 +157,13 @@
             box.innerHTML = `
               <div style="display:flex;flex-direction:column;gap:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                  <strong style="font-size:14px;color:#F8FAFC;">${escapeHtml(item.name)}</strong>
-                  <span class="checkup-badge ${res?.verdict === 'seguro' || res?.verdict === 'esencial' ? 'ok' : 'warn'}">${escapeHtml(res?.verdictLabel || res?.verdict || 'Revisado')}</span>
+                  <strong style="font-size:14px;color:var(--text-main);">${escapeHtml(item.name)}</strong>
+                  <span class="checkup-badge ${res?.verdict === 'seguro' || res?.verdict === 'esencial' ? 'ok' : 'warn'}">${escapeHtml(res?.verdictLabel || res?.verdict || 'Evaluado')}</span>
                 </div>
-                <p style="font-size:12.5px;color:#E2E8F0;line-height:1.5;margin:0;">${escapeHtml(res?.summary || res?.explanation || 'Programa de inicio detectado.')}</p>
+                <p style="font-size:12.5px;color:var(--text-body);line-height:1.5;margin:0;">${escapeHtml(res?.summary || res?.explanation || 'Programa de inicio detectado.')}</p>
                 ${
                   res?.recommendation
-                    ? `<div style="font-size:12px;color:#00E5FF;background:rgba(0,229,255,0.08);padding:8px 10px;border-radius:8px;">💡 <strong>Recomendación:</strong> ${escapeHtml(res.recommendation)}</div>`
+                    ? `<div class="ai-rec-box"><strong>Recomendación:</strong> ${escapeHtml(res.recommendation)}</div>`
                     : ''
                 }
               </div>
